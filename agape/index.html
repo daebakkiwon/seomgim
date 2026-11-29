@@ -965,7 +965,7 @@ const DICT = (() => {
     });
   }
   // 듣는 항목의 글이 화면에 보이게 — 목록이나 다른 질문 화면에서 ▶ 를 눌렀거나, 화면을 껐다 켰을 때 그 항목 화면으로 간다 (사전 안에서만)
-  const TPS = {paul: '✉️', people: '🌟'};                          // 읽을거리 주제(아이콘) — 화면은 아래 tpHome/tpPart
+  const TPS = {paul: '✉️', people: '🌟', topics: '🎙️'};                          // 읽을거리 주제(아이콘) — 화면은 아래 tpHome/tpPart
   const homeOf = key => { const [, k, id] = key.split(':'); return k === 'qna' ? '#/dict/qna/' + id : k === 'ap' ? '#/dict/apostles/' + id : k === 'hs' ? '#/health/' + id : TPS[k] ? '#/dict/' + k + '/' + id : '#/dict/heal'; };
   const inDict = () => location.hash.startsWith('#/dict') || location.hash.startsWith('#/health');
   function showMine(){
@@ -1070,7 +1070,7 @@ const DICT = (() => {
     $('#view').innerHTML = head('성경잡학사전', KICK) + `<p class="hint" style="font-size:13px;color:var(--faint);line-height:1.6">읽고 싶은 주제를 고르세요. 주제는 차차 늘려 갑니다.</p>
       <div class="dictrow" data-href="#/dict/heal"><span class="ic">🌿</span><div class="tt"><b>${esc(D.heal.title)}</b><small>${esc(D.heal.sub)} · ${nH}구절, 개역개정 본문과 한 줄 뜻</small></div><span class="arr">›</span></div>
       <div class="dictrow" data-href="#/dict/apostles"><span class="ic">👥</span><div class="tt"><b>${esc(D.apostles.title)}</b><small>${esc(D.apostles.sub)} · ${nA ? nA + '명' : '준비 중'}</small></div><span class="arr">›</span></div>
-      ${Object.keys(TPS).filter(id => D[id]).map(id => `<div class="dictrow" data-href="#/dict/${id}"><span class="ic">${TPS[id]}</span><div class="tt"><b>${esc(D[id].title)}</b><small>${esc(D[id].sub)} · ${id === 'people' ? D[id].parts.length - 1 : D[id].parts.length}${esc(D[id].unit || '편')}</small></div><span class="arr">›</span></div>`).join('')}
+      ${Object.keys(TPS).filter(id => D[id]).map(id => `<div class="dictrow" data-href="#/dict/${id}"><span class="ic">${TPS[id]}</span><div class="tt"><b>${esc(D[id].title)}</b><small>${esc(D[id].sub)} · ${D[id].parts.filter(x => x.no).length || D[id].parts.length}${esc(D[id].unit || '편')}</small></div><span class="arr">›</span></div>`).join('')}
       ${D.qna && ED !== 'agape' ? `<div class="dictrow" data-href="#/dict/qna"><span class="ic">❓</span><div class="tt"><b>${esc(D.qna.title)}</b><small>${esc(D.qna.sub)} · ${qItems().length}문</small></div><span class="arr">›</span></div>` : ''}<div style="height:40px"></div>`;
     PAGE = null; bindRows(); if(curAud && curAud.startsWith('dict:')) setBar(true); else hidePlayerIfIdle(); window.scrollTo(0, 0);
   }
@@ -1154,7 +1154,7 @@ const DICT = (() => {
     const qs = $('#qSpeak'); if(qs) qs.onclick = () => speak([`${q.label || '질문 ' + q.no}. ${q.q}`, '박사님의 답. ' + q.answer.map(p => p.join(' ')).join(' '), '아가페로 새기는 한 문장. ' + (q.agape || []).join(' ')].join(' '));
     PAGE = {kind: 'q', q}; window.scrollTo(0, 0); if(q.audio) prepare(...qArgs(q)); else hidePlayerIfIdle(); paintBtns(); paintNow(true);
   }
-  /* ---- 읽을거리 주제 — 바울이 만난 아가페 하나님(paul: 강의판 = 박사님말씀 버전, 말씀판 = 아가페관점 버전) · 성경 속 사람 이야기(people: 강의판만)
+  /* ---- 읽을거리 주제 — 바울이 만난 아가페 하나님(paul: 강의판 = 박사님말씀 버전, 말씀판 = 아가페관점 버전) · 성경 속 사람 이야기(people) · 주제별 특별강의(topics) — 뒤의 둘은 강의판만
      dict.json 의 {title, sub, intro, unit, groups?[{title, intro, ks}], parts[{k, no?, title, sub, blocks, audio, tm}]} · 녹음은 daebakkiwon/health 저장소 <주제>/audio/
      블록: h 제목 · h2 성구 제목(tag 강의/추가) · p 문단(lead 굵은 머리말) · v 성구(ref, nr = 성구 이름은 읽지 않음) · li 목록(n) · x 읽지 않는 작은 글. 표식은 '블록:문장' ---- */
   const tpBase = id => (/github\.io$|^localhost$|^127\./.test(location.hostname) ? '' : 'https://daebakkiwon.github.io') + '/health/' + id + '/audio/';
@@ -1254,7 +1254,7 @@ const DICT = (() => {
     if(h === '/hs' || h === '/hs/') return hsHome();
     { const m = h.match(/^\/hs\/([\w-]+)/); if(m) return hsChapter(m[1]); }
     if(h === '/heal') return heal();
-    { const m = h.match(/^\/(paul|people)(?:\/(\d+))?$/); if(m) return m[2] != null ? tpPart(m[1], m[2]) : tpHome(m[1]); }
+    { const m = h.match(/^\/(paul|people|topics)(?:\/(\d+))?$/); if(m) return m[2] != null ? tpPart(m[1], m[2]) : tpHome(m[1]); }
     if(h === '/apostles') return apostles();
     let m = h.match(/^\/apostles\/([\w-]+)/); if(m) return apostle(m[1]);
     if(h === '/qna') return qna();
@@ -2499,7 +2499,7 @@ addEventListener('load', () => SYNC.init());
 /* ---------- 새 버전 자동 적용 ----------
    홈 화면 앱은 닫지 않으면 옛 화면을 계속 쓰므로, 열 때·돌아올 때마다 version.json 을 확인해
    새 버전이면 기록을 저장한 뒤 다시 불러온다 (같은 버전으로 두 번 이상은 다시 부르지 않음). */
-const BUILD = '2026.11.29-0948';
+const BUILD = '2026.11.29-1042';
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol) || BUILD.startsWith('__')) return;
   if(checkUpdate.at && Date.now() - checkUpdate.at < 60000) return;
