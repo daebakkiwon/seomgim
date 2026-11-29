@@ -281,6 +281,8 @@ body.songmode #pRate{display:none}
 .hslect{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:14px 0 6px;background:var(--paper)}.hslect>b{display:block;font-size:14px;margin-bottom:4px}.hslect a{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px dashed var(--line);text-decoration:none;color:var(--ink);font-size:13.5px;line-height:1.4}.hslect a:first-of-type{border-top:0}.hslect .yi{flex:0 0 auto;width:26px;height:18px;border-radius:5px;background:#e62117;color:#fff;font-size:10px;display:inline-flex;align-items:center;justify-content:center}.hslect .lt{flex:1}.hslect .ld{color:var(--faint);font-size:12px}.hslect a.more{color:var(--soft);font-size:12.5px}
 .hsbody .sn.now,.hsbody b.sn.now{background:var(--accbg);border-radius:6px;box-shadow:0 0 0 3px var(--accbg)}
 .qv{padding:8px 0 10px;border-bottom:1px dashed var(--line)}
+.apsec h4.tph{font:700 calc(var(--fs) * .95)/1.5 var(--sans);margin:26px 0 4px;word-break:keep-all}.tph i{font:700 11px var(--sans);font-style:normal;background:var(--accbg);color:#3f4d8f;border-radius:6px;padding:2px 7px;margin-right:7px;vertical-align:2px}.tph i.add{background:#f3ead8;color:#8a6a2a}
+.apsec p.tpli{padding-left:1.5em;text-indent:-1.5em}.tpli>b{display:inline-block;width:1.5em;text-indent:0;color:#3f4d8f;font-family:var(--sans)}.apsec p.tpx{font:calc(var(--fs) * .8)/1.6 var(--sans);color:var(--faint);margin:.2em 0 .6em}
 .qrow .no{flex:0 0 36px;font-size:11.5px;line-height:1.25;word-break:keep-all}.qkind{font:12.5px var(--sans);color:var(--faint);margin-top:6px}.qv:last-child{border-bottom:0}
 .qvr{display:inline-block;font:600 calc(var(--fs) * .86) var(--sans);color:#3f4d8f;text-decoration:none;padding:2px 0}
 .qvt{font:calc(var(--fs) * .97)/1.75 var(--serif);margin:4px 0 0;word-break:keep-all}.qvt i{font-style:normal;color:var(--faint);font-size:.72em;margin-right:3px}.apsec .vref b{color:#3f4d8f;font-size:calc(var(--fs) * .88)}.apsec .vref span{display:block;color:var(--soft);font-size:calc(var(--fs) * .84);line-height:1.5;margin-top:2px}
@@ -963,7 +965,8 @@ const DICT = (() => {
     });
   }
   // 듣는 항목의 글이 화면에 보이게 — 목록이나 다른 질문 화면에서 ▶ 를 눌렀거나, 화면을 껐다 켰을 때 그 항목 화면으로 간다 (사전 안에서만)
-  const homeOf = key => { const [, k, id] = key.split(':'); return k === 'qna' ? '#/dict/qna/' + id : k === 'ap' ? '#/dict/apostles/' + id : k === 'hs' ? '#/health/' + id : k === 'paul' ? '#/dict/paul/' + id : '#/dict/heal'; };
+  const TPS = {paul: '✉️', people: '🌟'};                          // 읽을거리 주제(아이콘) — 화면은 아래 tpHome/tpPart
+  const homeOf = key => { const [, k, id] = key.split(':'); return k === 'qna' ? '#/dict/qna/' + id : k === 'ap' ? '#/dict/apostles/' + id : k === 'hs' ? '#/health/' + id : TPS[k] ? '#/dict/' + k + '/' + id : '#/dict/heal'; };
   const inDict = () => location.hash.startsWith('#/dict') || location.hash.startsWith('#/health');
   function showMine(){
     if(!P || !isMine() || !inDict() || pageIs(P.key)) return false;
@@ -975,7 +978,7 @@ const DICT = (() => {
     if(!showMine()) paintNow(true);
   });
   function markAt(t){ if(!P || !P.tm) return null; let r = null; for(const x of P.tm) if(x[1] <= t + 0.05) r = x; else break; return r ? r[0] : null; }
-  const pageIs = key => !PAGE ? false : PAGE.kind === 'heal' ? key.startsWith('dict:heal:') : PAGE.kind === 'ap' ? key === 'dict:ap:' + PAGE.x.id : PAGE.kind === 'hs' ? key === 'dict:hs:' + PAGE.x.id : PAGE.kind === 'paul' ? key === 'dict:paul:' + PAGE.x.k : key === 'dict:qna:' + PAGE.q.id;   // 지금 보는 화면이 그 항목인지
+  const pageIs = key => !PAGE ? false : PAGE.kind === 'heal' ? key.startsWith('dict:heal:') : PAGE.kind === 'ap' ? key === 'dict:ap:' + PAGE.x.id : PAGE.kind === 'hs' ? key === 'dict:hs:' + PAGE.x.id : PAGE.kind === 'tp' ? key === 'dict:' + PAGE.id + ':' + PAGE.x.k : key === 'dict:qna:' + PAGE.q.id;   // 지금 보는 화면이 그 항목인지
   function paintNow(force){
     if(!P || !pageIs(P.key)){ document.querySelectorAll('[data-mark].now').forEach(e => e.classList.remove('now')); return; }   // 다른 사도·질문 화면에서는 칠하지 않는다
     const m = markAt(aud.currentTime); const cur = document.querySelector('[data-mark].now');
@@ -1005,7 +1008,7 @@ const DICT = (() => {
     else if(PAGE.kind === 'ap') args = PAGE.x.audio ? apArgs(PAGE.x) : null;
     else if(PAGE.kind === 'q') args = PAGE.q.audio ? qArgs(PAGE.q) : null;
     else if(PAGE.kind === 'hs') args = PAGE.x.audio ? hsArgs(PAGE.x) : null;
-    else if(PAGE.kind === 'paul') args = PAGE.x.audio ? paulArgs(PAGE.x) : null;
+    else if(PAGE.kind === 'tp') args = PAGE.x.audio ? tpArgs(PAGE.id, PAGE.x) : null;
     if(!args) return;
     const t = ((args[2] || []).find(x => String(x[0]) === el.dataset.mark) || [])[1]; if(t == null) return;
     if(curAud !== args[0] || aud.error) setup(...args, t); else { aud.currentTime = t; if(P) P.start = null; }   // 직접 옮겼으면 저장된 자리로 되돌리지 않는다
@@ -1067,7 +1070,7 @@ const DICT = (() => {
     $('#view').innerHTML = head('성경잡학사전', KICK) + `<p class="hint" style="font-size:13px;color:var(--faint);line-height:1.6">읽고 싶은 주제를 고르세요. 주제는 차차 늘려 갑니다.</p>
       <div class="dictrow" data-href="#/dict/heal"><span class="ic">🌿</span><div class="tt"><b>${esc(D.heal.title)}</b><small>${esc(D.heal.sub)} · ${nH}구절, 개역개정 본문과 한 줄 뜻</small></div><span class="arr">›</span></div>
       <div class="dictrow" data-href="#/dict/apostles"><span class="ic">👥</span><div class="tt"><b>${esc(D.apostles.title)}</b><small>${esc(D.apostles.sub)} · ${nA ? nA + '명' : '준비 중'}</small></div><span class="arr">›</span></div>
-      ${D.paul ? `<div class="dictrow" data-href="#/dict/paul"><span class="ic">✉️</span><div class="tt"><b>${esc(D.paul.title)}</b><small>${esc(D.paul.sub)} · ${D.paul.parts.length}편</small></div><span class="arr">›</span></div>` : ''}
+      ${Object.keys(TPS).filter(id => D[id]).map(id => `<div class="dictrow" data-href="#/dict/${id}"><span class="ic">${TPS[id]}</span><div class="tt"><b>${esc(D[id].title)}</b><small>${esc(D[id].sub)} · ${id === 'people' ? D[id].parts.length - 1 : D[id].parts.length}${esc(D[id].unit || '편')}</small></div><span class="arr">›</span></div>`).join('')}
       ${D.qna && ED !== 'agape' ? `<div class="dictrow" data-href="#/dict/qna"><span class="ic">❓</span><div class="tt"><b>${esc(D.qna.title)}</b><small>${esc(D.qna.sub)} · ${qItems().length}문</small></div><span class="arr">›</span></div>` : ''}<div style="height:40px"></div>`;
     PAGE = null; bindRows(); if(curAud && curAud.startsWith('dict:')) setBar(true); else hidePlayerIfIdle(); window.scrollTo(0, 0);
   }
@@ -1151,35 +1154,44 @@ const DICT = (() => {
     const qs = $('#qSpeak'); if(qs) qs.onclick = () => speak([`${q.label || '질문 ' + q.no}. ${q.q}`, '박사님의 답. ' + q.answer.map(p => p.join(' ')).join(' '), '아가페로 새기는 한 문장. ' + (q.agape || []).join(' ')].join(' '));
     PAGE = {kind: 'q', q}; window.scrollTo(0, 0); if(q.audio) prepare(...qArgs(q)); else hidePlayerIfIdle(); paintBtns(); paintNow(true);
   }
-  /* ---- 바울이 만난 아가페 하나님 (강의판 = 박사님말씀 버전, 말씀판 = 아가페관점 버전; 녹음은 daebakkiwon/health 저장소 paul/audio/) ---- */
-  const PAULB = (/github\.io$|^localhost$|^127\./.test(location.hostname) ? '' : 'https://daebakkiwon.github.io') + '/health/paul/audio/';
-  const pParts = () => (D.paul ? D.paul.parts : []);
-  const paulArgs = x => { const L = pParts(), i = L.indexOf(x), nx = L.slice(i + 1).find(y => y.audio);
-    return ['dict:paul:' + x.k, PAULB + x.audio + '.m4a' + (D.ver ? '?v=' + D.ver : ''), x.tm, `바울이 만난 아가페 하나님 · ${x.title}`, () => nx ? (() => { if(location.hash.startsWith('#/dict/paul')) location.hash = '/dict/paul/' + nx.k; playPaul(nx.k, 0); }) : null, `바울이 만난 아가페 하나님 · ${x.title}`]; };
-  const playPaul = (k, at) => { const x = pParts().find(y => String(y.k) === String(k)); if(!x || !x.audio) return toast('이 부분의 녹음은 아직 없습니다'); toggle(...paulArgs(x), at); };
-  const openPaul = (k, at) => { if(curAud === 'dict:paul:' + k && !aud.paused && at == null) return playPaul(k); location.hash = '/dict/paul/' + k; playPaul(k, at); };
-  async function paulHome(){
+  /* ---- 읽을거리 주제 — 바울이 만난 아가페 하나님(paul: 강의판 = 박사님말씀 버전, 말씀판 = 아가페관점 버전) · 성경 속 사람 이야기(people: 강의판만)
+     dict.json 의 {title, sub, intro, unit, groups?[{title, intro, ks}], parts[{k, no?, title, sub, blocks, audio, tm}]} · 녹음은 daebakkiwon/health 저장소 <주제>/audio/
+     블록: h 제목 · h2 성구 제목(tag 강의/추가) · p 문단(lead 굵은 머리말) · v 성구(ref, nr = 성구 이름은 읽지 않음) · li 목록(n) · x 읽지 않는 작은 글. 표식은 '블록:문장' ---- */
+  const tpBase = id => (/github\.io$|^localhost$|^127\./.test(location.hostname) ? '' : 'https://daebakkiwon.github.io') + '/health/' + id + '/audio/';
+  const tpT = t => t.replace(/^제\d부\s*/, ''), tpNo = x => x.no ? `제${x.no}과  ` : '';
+  const tpArgs = (id, x) => { const A = D[id], L = A.parts, i = L.indexOf(x), nx = L.slice(i + 1).find(y => y.audio), t = `${A.title} · ${x.no ? x.no + '과 ' : ''}${x.title}`;
+    return ['dict:' + id + ':' + x.k, tpBase(id) + x.audio + '.m4a' + (D.ver ? '?v=' + D.ver : ''), x.tm, t, () => nx ? (() => { if(location.hash.startsWith('#/dict/' + id)) location.hash = '/dict/' + id + '/' + nx.k; playTp(id, nx.k, 0); }) : null, t]; };
+  const playTp = (id, k, at) => { const x = D[id] && D[id].parts.find(y => String(y.k) === String(k)); if(!x || !x.audio) return toast('이 부분의 녹음은 아직 없습니다'); toggle(...tpArgs(id, x), at); };
+  const openTp = (id, k, at) => { if(curAud === 'dict:' + id + ':' + k && !aud.paused && at == null) return playTp(id, k); location.hash = '/dict/' + id + '/' + k; playTp(id, k, at); };
+  async function tpHome(id){
     try{ await load(); }catch(e){ return fail(e); }
-    const A = D.paul; if(!A) return home();
+    const A = D[id]; if(!A) return home();
     $('#hTitle').textContent = A.title; back('#/dict');
+    const row = x => `<div class="dictrow" data-href="#/dict/${id}/${x.k}"><div class="no">${x.no || (id === 'paul' && x.k > 0 && x.k < A.parts.length - 1 ? x.k : '')}</div><div class="tt"><b>${esc(tpT(x.title))}</b><small>${esc(x.sub)}</small></div>${x.audio ? `<button class="sp dplay" data-dplay="dict:${id}:${x.k}" aria-label="듣기">${IC.play}</button>` : '<span class="arr">›</span>'}</div>`;
     let h = head(A.title, '성경잡학사전 · ' + A.sub) + `<p class="hint" style="font-size:13px;color:var(--soft);line-height:1.7">${esc(A.intro)}</p>`;
-    h += A.parts.map(x => `<div class="dictrow" data-href="#/dict/paul/${x.k}"><div class="no">${x.k === 0 || x.k === A.parts.length - 1 ? '' : x.k}</div><div class="tt"><b>${esc(x.title.replace(/^제\d부\s*/, ''))}</b><small>${esc(x.sub)}</small></div>${x.audio ? `<button class="sp dplay" data-dplay="dict:paul:${x.k}" aria-label="듣기">${IC.play}</button>` : '<span class="arr">›</span>'}</div>`).join('');
+    if(A.groups){ const ink = new Set(A.groups.flatMap(g => g.ks));
+      h += A.parts.filter(x => !ink.has(x.k)).map(row).join('') + A.groups.map(g => `<div class="songhead"><span>${esc(g.title)}</span></div>` + (g.intro ? `<p class="hint" style="font-size:12.5px;color:var(--faint);line-height:1.6;margin:4px 0 2px">${esc(g.intro)}</p>` : '') + A.parts.filter(x => g.ks.includes(x.k)).map(row).join('')).join('');
+    } else h += A.parts.map(row).join('');
     $('#view').innerHTML = h + '<div style="height:40px"></div>'; bindRows();
-    $('#view').querySelectorAll('[data-dplay]').forEach(b => b.onclick = e => { e.stopPropagation(); openPaul(b.dataset.dplay.split(':')[2], fromOf(b)); });
-    PAGE = null; window.scrollTo(0, 0); const c = lastOf(A.parts.filter(x => x.audio), x => 'dict:paul:' + x.k) || A.parts.find(x => x.audio); if(c) prepare(...paulArgs(c)); else hidePlayerIfIdle(); paintBtns();
+    $('#view').querySelectorAll('[data-dplay]').forEach(b => b.onclick = e => { e.stopPropagation(); openTp(id, b.dataset.dplay.split(':')[2], fromOf(b)); });
+    PAGE = null; window.scrollTo(0, 0); const c = lastOf(A.parts.filter(x => x.audio), x => 'dict:' + id + ':' + x.k) || A.parts.find(x => x.audio && x.k > 0) || A.parts.find(x => x.audio); if(c) prepare(...tpArgs(id, c)); else hidePlayerIfIdle(); paintBtns();
   }
-  async function paulPart(k){
+  async function tpPart(id, k){
     try{ await load(); }catch(e){ return fail(e); }
-    const L = pParts(), i = L.findIndex(y => String(y.k) === String(k)), x = L[i]; if(!x) return paulHome();
-    const pv = L[i - 1], nx = L[i + 1], T = t => t.replace(/^제\d부\s*/, '');
-    $('#hTitle').textContent = T(x.title); back('#/dict/paul');
-    const body = x.blocks.map((b, j) => b.t === 'h' ? `<h3><span class="sn" data-mark="${j}:0">${esc(b.s[0])}</span></h3>`
-      : b.t === 'v' ? `<div class="qv">${b.ref ? `<div class="qvr" style="font:700 calc(var(--fs) * .85) var(--sans);color:#3f4d8f"><span class="sn" data-mark="${j}:r">${esc(b.ref)}</span></div>` : ''}<p class="qvt">${sn(j, b.s)}</p></div>`
-      : `<p>${sn(j, b.s)}</p>`).join('');
-    $('#view').innerHTML = `<section class="lhead"><div class="kicker">${esc('바울이 만난 아가페 하나님')}</div><h2><span data-mark="t:0">${esc(x.title)}</span></h2>${x.sub ? `<div class="qkind">${esc(x.sub)}</div>` : ''}</section>` +
+    const A = D[id]; if(!A) return home();
+    const L = A.parts, i = L.findIndex(y => String(y.k) === String(k)), x = L[i]; if(!x) return tpHome(id);
+    const pv = L[i - 1], nx = L[i + 1], grp = (A.groups || []).find(g => g.ks.includes(x.k));
+    $('#hTitle').textContent = (x.no ? x.no + '과 ' : '') + tpT(x.title); back('#/dict/' + id);
+    const body = x.blocks.map((b, j) => b.t === 'h' ? (b.q ? `<h3>${esc(b.s[0])}</h3>` : `<h3><span class="sn" data-mark="${j}:0">${esc(b.s[0])}</span></h3>`)
+      : b.t === 'h2' ? `<h4 class="tph">${b.tag ? `<i${b.tag === '추가' ? ' class="add"' : ''}>${esc(b.tag)}</i>` : ''}<span class="sn" data-mark="${j}:0">${esc(b.s[0])}</span></h4>`
+      : b.t === 'v' ? `<div class="qv">${b.ref ? `<div class="qvr" style="font:700 calc(var(--fs) * .85) var(--sans);color:#3f4d8f">${b.nr ? esc(b.ref) : `<span class="sn" data-mark="${j}:r">${esc(b.ref)}</span>`}</div>` : ''}<p class="qvt">${b.vn ? b.s.map((t, i) => `<span class="sn" data-mark="${j}:${i}"><i>${esc(b.vn[i])}</i>${esc(t)}</span>`).join(' ') : sn(j, b.s)}</p></div>`
+      : b.t === 'li' ? `<p class="tpli"><b>${esc(b.n)}</b>${sn(j, b.s)}</p>`
+      : b.t === 'x' ? `<p class="tpx">${esc(b.s[0])}</p>`
+      : `<p>${b.lead ? `<b class="sn" data-mark="${j}:l">${esc(b.lead)}</b> ` : ''}${sn(j, b.s)}</p>`).join('');
+    $('#view').innerHTML = `<section class="lhead"><div class="kicker">${esc(A.title + (grp ? ' · ' + grp.title.split(/\s{2,}/)[0] : ''))}</div><h2><span data-mark="t:0">${esc(tpNo(x) + x.title)}</span></h2>${x.sub ? `<div class="qkind">${esc(x.sub)}</div>` : ''}</section>` +
       (x.audio ? '' : `<div class="vvtools"><span>녹음은 준비 중입니다</span></div>`) + `<div class="apsec">${body}</div>
-      <div class="nav2">${pv ? `<button data-href="#/dict/paul/${pv.k}"><small>이전</small>${esc(T(pv.title))}</button>` : '<span></span>'}${nx ? `<button data-href="#/dict/paul/${nx.k}" style="text-align:right"><small>다음</small>${esc(T(nx.title))}</button>` : ''}</div><div style="height:40px"></div>`;
-    PAGE = {kind: 'paul', x}; window.scrollTo(0, 0); if(x.audio) prepare(...paulArgs(x)); else hidePlayerIfIdle(); paintBtns(); paintNow(true);
+      <div class="nav2">${pv ? `<button data-href="#/dict/${id}/${pv.k}"><small>이전</small>${esc((pv.no ? pv.no + '과 ' : '') + tpT(pv.title))}</button>` : '<span></span>'}${nx ? `<button data-href="#/dict/${id}/${nx.k}" style="text-align:right"><small>다음</small>${esc((nx.no ? nx.no + '과 ' : '') + tpT(nx.title))}</button>` : ''}</div><div style="height:40px"></div>`;
+    PAGE = {kind: 'tp', id, x}; window.scrollTo(0, 0); if(x.audio) prepare(...tpArgs(id, x)); else hidePlayerIfIdle(); paintBtns(); paintNow(true);
   }
   /* ---- 건강강의 (자연치유 프로그램 55장 · 자료와 그림·녹음은 daebakkiwon/health 저장소 study/) ---- */
   const HSB = (/github\.io$|^localhost$|^127\./.test(location.hostname) ? '' : 'https://daebakkiwon.github.io') + '/health/study/';
@@ -1242,8 +1254,7 @@ const DICT = (() => {
     if(h === '/hs' || h === '/hs/') return hsHome();
     { const m = h.match(/^\/hs\/([\w-]+)/); if(m) return hsChapter(m[1]); }
     if(h === '/heal') return heal();
-    if(h === '/paul') return paulHome();
-    { const m = h.match(/^\/paul\/(\d+)/); if(m) return paulPart(m[1]); }
+    { const m = h.match(/^\/(paul|people)(?:\/(\d+))?$/); if(m) return m[2] != null ? tpPart(m[1], m[2]) : tpHome(m[1]); }
     if(h === '/apostles') return apostles();
     let m = h.match(/^\/apostles\/([\w-]+)/); if(m) return apostle(m[1]);
     if(h === '/qna') return qna();
@@ -2488,7 +2499,7 @@ addEventListener('load', () => SYNC.init());
 /* ---------- 새 버전 자동 적용 ----------
    홈 화면 앱은 닫지 않으면 옛 화면을 계속 쓰므로, 열 때·돌아올 때마다 version.json 을 확인해
    새 버전이면 기록을 저장한 뒤 다시 불러온다 (같은 버전으로 두 번 이상은 다시 부르지 않음). */
-const BUILD = '2026.10.29-1030';
+const BUILD = '2026.11.29-0948';
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol) || BUILD.startsWith('__')) return;
   if(checkUpdate.at && Date.now() - checkUpdate.at < 60000) return;
