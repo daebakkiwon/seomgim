@@ -1448,7 +1448,7 @@ select.sel{font-size:15px}
 <div id="toast"></div>
 
 <script>
-const APP_VER = '20261204-2111';   // 새 내용이 올라왔는지 알아보는 표시
+const APP_VER = '20261204-2130';   // 새 내용이 올라왔는지 알아보는 표시
 
 /* ============================================================
    섬김노트 — 데이터
@@ -6883,7 +6883,7 @@ window.POSTERS = (() => {
     let d;
     try{ d = await load(); }
     catch(err){ const g = document.getElementById('pstGrid'); if(g) g.innerHTML = `<div class="gx-empty">${e(err.message)} · 인터넷을 확인해 주세요</div>`; return; }
-    const list = (d.items || []).filter(x => x.cat === cat).sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(a.id).localeCompare(String(b.id)));
+    const list = (d.items || []).filter(x => x.cat === cat).sort((a, b) => (a.low ? 1 : 0) - (b.low ? 1 : 0) || String(b.date).localeCompare(String(a.date)) || String(a.id).localeCompare(String(b.id)));   // low = 재제작본 등 아래쪽에 두는 포스터
     const g = document.getElementById('pstGrid'); if(!g) return;
     g.innerHTML = list.length ? list.map(x => `<button type="button" class="pst-it" data-pid="${e(x.id)}">
         <span class="pst-th"><img src="${BASE}${e(x.thumb)}" alt="" loading="lazy">${x.pages.length > 1 ? `<i>${x.pages.length}장</i>` : ''}</span>
