@@ -1383,6 +1383,25 @@ select.sel{font-size:15px}
 .cb-big{font-size:26px;letter-spacing:1px}
 .cb-mig{margin:8px 0 4px;padding:10px 12px;border-radius:10px;background:#fff7e6;border:1px solid #f0b95a;color:#2c2427;font-size:13.5px;line-height:1.55}
 
+/* ===== 제품·프로그램 포스터 ===== */
+.pst-slots{margin-top:8px}
+.pst-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.pst-it{display:flex;flex-direction:column;gap:6px;padding:0 0 10px;border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden;text-align:left;font:inherit;color:var(--text);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.pst-it:active{transform:scale(.98)}
+.pst-th{position:relative;display:block;aspect-ratio:3/4;background:var(--panel-2);overflow:hidden}
+.pst-th img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.pst-th i{position:absolute;right:6px;bottom:6px;font-style:normal;font-size:11.5px;font-weight:800;background:rgba(0,0,0,.6);color:#fff;padding:2px 7px;border-radius:999px}
+.pst-it b{padding:0 10px;font-size:14.5px;line-height:1.35;word-break:keep-all}
+.pst-it small{padding:0 10px;font-size:12px;color:var(--muted)}
+.pst-view .shotbar{gap:6px}
+.pst-view .shotbar b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pst-view .pst-dl{background:#fff !important;color:#2c2427 !important;font-weight:800}
+.pst-pages{padding:8px 0 70px;overflow-x:auto}
+.pst-pn{color:#fff;opacity:.75;font-size:13px;font-weight:700;padding:14px 12px 6px}
+.pst-img{display:block;width:100%;max-width:900px;margin:0 auto;cursor:zoom-in}
+.pst-img.big{width:200%;max-width:none;cursor:zoom-out}
+@media (max-width:420px){ .pst-grid{grid-template-columns:1fr 1fr;gap:10px} .pst-it b{font-size:13.5px} }
+
 .tabsep{flex:0 0 1px;align-self:center;height:18px;background:var(--line);margin:0 4px}
 </style>
 </head>
@@ -1427,7 +1446,7 @@ select.sel{font-size:15px}
 <div id="toast"></div>
 
 <script>
-const APP_VER = '20260917-0623';   // 새 내용이 올라왔는지 알아보는 표시
+const APP_VER = '20261204-1313';   // 새 내용이 올라왔는지 알아보는 표시
 
 /* ============================================================
    섬김노트 — 데이터
@@ -2113,6 +2132,7 @@ function viewDash(){
     ${seasonBox()}
 
     ${schedCard()}
+    ${window.POSTERS ? POSTERS.card() : ''}
     ${quoteCard()}
     <div class="slots" style="margin-top:8px"><button type="button" class="sbtn" data-criteria
       style="background:var(--s6b);border-color:var(--s6);color:var(--s6)">📋 고객구분 기준</button>
@@ -6816,6 +6836,126 @@ window.GROWTH = {
 
 </script>
 <script>
+/* ============================================================
+   제품 포스터 · 프로그램 포스터 — 홈 화면 일정 버튼 바로 아래
+   · 그림과 목록(posters/posters.json)은 서버에 따로 두어, 새 포스터는 앱 업데이트 없이 추가된다
+   · 최근 것이 맨 위 · 누르면 크게 보기 · 공유(카톡 등)
+   ============================================================ */
+window.POSTERS = (() => {
+  const BASE = 'posters/';
+  const CATS = {
+    product: {name:'제품 포스터',     ic:'🧴', c:'--s3', b:'--s3b'},
+    program: {name:'프로그램 포스터', ic:'📋', c:'--s5', b:'--s5b'},
+  };
+  const say = t => (typeof toast === 'function' ? toast(t) : null);
+  const e = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  let DATA = null, LOADING = null;
+
+  function load(){
+    if(DATA) return Promise.resolve(DATA);
+    if(LOADING) return LOADING;
+    LOADING = fetch(BASE + 'posters.json?v=' + Date.now(), {cache:'no-store'})
+      .then(r => { if(!r.ok) throw new Error(r.status); return r.json(); })
+      .then(j => { DATA = j; try{ localStorage.setItem('posters.cache', JSON.stringify(j)); }catch(x){} return j; })
+      .catch(() => { try{ const c = JSON.parse(localStorage.getItem('posters.cache') || 'null'); if(c){ DATA = c; return c; } }catch(x){} throw new Error('목록을 불러오지 못했습니다'); })
+      .finally(() => { LOADING = null; });
+    return LOADING;
+  }
+  const md = d => { const [, m, dd] = String(d).split('-').map(Number); return `${m}월 ${dd}일`; };
+
+  /* 홈 화면 버튼 두 개 */
+  function card(){
+    return `<div class="slots pst-slots">${Object.entries(CATS).map(([k, c]) =>
+      `<button type="button" class="sbtn" data-poster="${k}" style="background:var(${c.b});border-color:var(${c.c});color:var(${c.c})">${c.ic} ${c.name}</button>`).join('')}</div>`;
+  }
+
+  /* 목록 — 최근 것이 맨 위 */
+  async function openList(cat){
+    const C = CATS[cat] || CATS.product;
+    const m = document.getElementById('modal');
+    m.innerHTML = `<div class="overlay" data-close><div class="modal wide"><div class="mhead"><h2>${C.ic} ${C.name}</h2><button class="x" data-close>×</button></div>
+      <div class="mbody"><div class="pst-grid" id="pstGrid"><div class="gx-empty">불러오는 중…</div></div></div>
+      <div class="mfoot"><span class="left" style="font-size:12.5px;color:var(--muted)">눌러서 크게 보고, ⬇ 저장 · 공유로 휴대폰에 받거나 카톡에 보냅니다</span><button class="btn" data-close>닫기</button></div></div></div>`;
+    let d;
+    try{ d = await load(); }
+    catch(err){ const g = document.getElementById('pstGrid'); if(g) g.innerHTML = `<div class="gx-empty">${e(err.message)} · 인터넷을 확인해 주세요</div>`; return; }
+    const list = (d.items || []).filter(x => x.cat === cat).sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(a.id).localeCompare(String(b.id)));
+    const g = document.getElementById('pstGrid'); if(!g) return;
+    g.innerHTML = list.length ? list.map(x => `<button type="button" class="pst-it" data-pid="${e(x.id)}">
+        <span class="pst-th"><img src="${BASE}${e(x.thumb)}" alt="" loading="lazy">${x.pages.length > 1 ? `<i>${x.pages.length}장</i>` : ''}</span>
+        <b>${e(x.title)}</b><small>${md(x.date)}</small></button>`).join('')
+      : '<div class="gx-empty">아직 올린 포스터가 없습니다.</div>';
+    g.querySelectorAll('[data-pid]').forEach(b => b.onclick = () => view(list.find(x => x.id === b.dataset.pid)));
+  }
+
+  /* 크게 보기 — 앞뒷면을 이어서, 누르면 두 배 */
+  function view(x){
+    if(!x) return;
+    const el = document.createElement('div');
+    el.className = 'shotwrap pst-view';
+    el.innerHTML = `<div class="shotbar"><b>${e(x.title)}</b>
+        <button type="button" class="btn sm pst-dl" data-save>⬇ 저장</button><button type="button" class="btn sm" data-share>공유</button><button type="button" class="btn sm" data-x>닫기</button></div>
+      <div class="pst-pages">${x.pages.map((p, i) => `${x.pages.length > 1 ? `<div class="pst-pn">${i === 0 ? '앞면' : i === 1 ? '뒷면' : (i + 1) + '면'}</div>` : ''}<img class="pst-img" src="${BASE}${e(p)}" alt="">`).join('')}</div>
+      <div class="shothint">그림을 누르면 크게 보입니다</div>`;
+    document.body.appendChild(el);
+    el.querySelector('[data-x]').onclick = () => el.remove();
+    el.querySelectorAll('.pst-img').forEach(img => img.onclick = () => {
+      const big = !img.classList.contains('big');
+      el.querySelectorAll('.pst-img').forEach(i => i.classList.toggle('big', big));
+      el.querySelector('.shothint').textContent = big ? '두 배 크기 · 다시 누르면 처음으로' : '그림을 누르면 크게 보입니다';
+    });
+    el.querySelector('[data-share]').onclick = () => share(x);
+    el.querySelector('[data-save]').onclick = () => save(x);
+  }
+
+  /* 휴대폰에 저장 — 안드로이드·컴퓨터는 바로 내려받기, 아이폰은 공유창의 '이미지 저장' */
+  const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const fname = (x, i) => `${x.title.replace(/[\\/:*?"<>|]/g, '').trim()}${x.pages.length > 1 ? '_' + (i === 0 ? '앞면' : i === 1 ? '뒷면' : (i + 1) + '면') : ''}.jpg`;
+  async function files(x){
+    const out = [];
+    for(const [i, p] of x.pages.entries()){
+      const b = await (await fetch(BASE + p)).blob();
+      out.push(new File([b], fname(x, i), {type:'image/jpeg'}));
+    }
+    return out;
+  }
+  async function save(x){
+    say('준비 중…');
+    let fs;
+    try{ fs = await files(x); }catch(err){ say('그림을 받지 못했습니다. 인터넷을 확인해 주세요'); return; }
+    if(IOS && navigator.canShare && navigator.canShare({files:fs})){
+      try{ await navigator.share({files:fs}); say('"이미지 저장"을 누르면 사진첩에 들어갑니다'); }catch(err){}
+      return;
+    }
+    fs.forEach((f, i) => setTimeout(() => {
+      const u = URL.createObjectURL(f), a = document.createElement('a');
+      a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(u), 4000);
+    }, i * 600));
+    say(fs.length > 1 ? `${fs.length}장을 저장했습니다 (갤러리·다운로드 폴더)` : '저장했습니다 (갤러리·다운로드 폴더)');
+  }
+
+  async function share(x){
+    try{
+      if(navigator.canShare){
+        const fs = await files(x);
+        if(navigator.canShare({files:fs})){ await navigator.share({files:fs, title:x.title}); return; }
+      }
+    }catch(err){ if(err && err.name === 'AbortError') return; }
+    const url = new URL(BASE + x.pages[0], location.href).href;
+    try{ if(navigator.share){ await navigator.share({title:x.title, url}); return; } }catch(err){ if(err && err.name === 'AbortError') return; }
+    try{ await navigator.clipboard.writeText(url); say('그림 주소를 복사했습니다. 카톡에 붙여넣으세요'); }
+    catch(err){ window.open(url, '_blank'); }
+  }
+
+  document.addEventListener('click', ev => { const b = ev.target.closest('[data-poster]'); if(b){ ev.preventDefault(); openList(b.dataset.poster); } });
+  setTimeout(() => { load().catch(() => {}); }, 3000);     // 미리 받아 두기
+  // 홈이 이 파일보다 먼저 그려졌으면 버튼이 보이도록 한 번 다시 그린다
+  setTimeout(() => { try{ if(typeof VIEW !== 'undefined' && VIEW === 'dash' && !document.querySelector('[data-poster]') && typeof render === 'function') render(); }catch(x){} }, 0);
+
+  return {card, openList, view, load};
+})();
+
 /* ============================================================
    ☁️ 서버 자동 백업 — 휴대폰 자료가 지워져도 '복구 번호'로 되살린다
    · 복구 번호(예: AB12-CD34)로 열쇠를 만들어 자료를 암호화한 뒤 팀 서버(Firestore)에 올린다
