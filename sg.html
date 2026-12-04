@@ -1384,7 +1384,9 @@ select.sel{font-size:15px}
 .cb-mig{margin:8px 0 4px;padding:10px 12px;border-radius:10px;background:#fff7e6;border:1px solid #f0b95a;color:#2c2427;font-size:13.5px;line-height:1.55}
 
 /* ===== 제품·프로그램 포스터 ===== */
-.pst-slots{margin-top:8px}
+.pst-slots{margin-top:8px;flex-wrap:wrap}
+.pst-slots .sbtn{flex:1 1 40%}
+.pst-slots .sbtn[data-poster="event"]{flex-basis:100%}
 .pst-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .pst-it{display:flex;flex-direction:column;gap:6px;padding:0 0 10px;border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden;text-align:left;font:inherit;color:var(--text);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.06)}
 .pst-it:active{transform:scale(.98)}
@@ -1446,7 +1448,7 @@ select.sel{font-size:15px}
 <div id="toast"></div>
 
 <script>
-const APP_VER = '20261204-1313';   // 새 내용이 올라왔는지 알아보는 표시
+const APP_VER = '20261204-2111';   // 새 내용이 올라왔는지 알아보는 표시
 
 /* ============================================================
    섬김노트 — 데이터
@@ -6837,7 +6839,7 @@ window.GROWTH = {
 </script>
 <script>
 /* ============================================================
-   제품 포스터 · 프로그램 포스터 — 홈 화면 일정 버튼 바로 아래
+   제품 포스터 · 프로그램 포스터 · 프로모션·행사 포스터 — 홈 화면 일정 버튼 바로 아래
    · 그림과 목록(posters/posters.json)은 서버에 따로 두어, 새 포스터는 앱 업데이트 없이 추가된다
    · 최근 것이 맨 위 · 누르면 크게 보기 · 공유(카톡 등)
    ============================================================ */
@@ -6846,6 +6848,7 @@ window.POSTERS = (() => {
   const CATS = {
     product: {name:'제품 포스터',     ic:'🧴', c:'--s3', b:'--s3b'},
     program: {name:'프로그램 포스터', ic:'📋', c:'--s5', b:'--s5b'},
+    event:   {name:'프로모션·행사 포스터', ic:'🎉', c:'--s4', b:'--s4b'},
   };
   const say = t => (typeof toast === 'function' ? toast(t) : null);
   const e = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -6861,6 +6864,7 @@ window.POSTERS = (() => {
       .finally(() => { LOADING = null; });
     return LOADING;
   }
+  const pn = (x, i) => x.pages.length > 2 ? (i + 1) + '쪽' : (i === 0 ? '앞면' : '뒷면');   // 앞뒤 두 장이면 앞면/뒷면, 그보다 많으면 1쪽·2쪽…
   const md = d => { const [, m, dd] = String(d).split('-').map(Number); return `${m}월 ${dd}일`; };
 
   /* 홈 화면 버튼 두 개 */
@@ -6895,7 +6899,7 @@ window.POSTERS = (() => {
     el.className = 'shotwrap pst-view';
     el.innerHTML = `<div class="shotbar"><b>${e(x.title)}</b>
         <button type="button" class="btn sm pst-dl" data-save>⬇ 저장</button><button type="button" class="btn sm" data-share>공유</button><button type="button" class="btn sm" data-x>닫기</button></div>
-      <div class="pst-pages">${x.pages.map((p, i) => `${x.pages.length > 1 ? `<div class="pst-pn">${i === 0 ? '앞면' : i === 1 ? '뒷면' : (i + 1) + '면'}</div>` : ''}<img class="pst-img" src="${BASE}${e(p)}" alt="">`).join('')}</div>
+      <div class="pst-pages">${x.pages.map((p, i) => `${x.pages.length > 1 ? `<div class="pst-pn">${pn(x, i)}</div>` : ''}<img class="pst-img" src="${BASE}${e(p)}" alt="">`).join('')}</div>
       <div class="shothint">그림을 누르면 크게 보입니다</div>`;
     document.body.appendChild(el);
     el.querySelector('[data-x]').onclick = () => el.remove();
@@ -6910,7 +6914,7 @@ window.POSTERS = (() => {
 
   /* 휴대폰에 저장 — 안드로이드·컴퓨터는 바로 내려받기, 아이폰은 공유창의 '이미지 저장' */
   const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const fname = (x, i) => `${x.title.replace(/[\\/:*?"<>|]/g, '').trim()}${x.pages.length > 1 ? '_' + (i === 0 ? '앞면' : i === 1 ? '뒷면' : (i + 1) + '면') : ''}.jpg`;
+  const fname = (x, i) => `${x.title.replace(/[\\/:*?"<>|]/g, '').trim()}${x.pages.length > 1 ? '_' + pn(x, i) : ''}.jpg`;
   async function files(x){
     const out = [];
     for(const [i, p] of x.pages.entries()){
