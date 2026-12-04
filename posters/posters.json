@@ -95,6 +95,149 @@
    ]
   },
   {
+   "id": "pk01",
+   "cat": "product",
+   "title": "10쇼 · 25센트 라이드 스마트 바이크",
+   "date": "2026-12-04",
+   "thumb": "pk01-t.jpg",
+   "pages": [
+    "pk01-1.jpg",
+    "pk01-2.jpg"
+   ]
+  },
+  {
+   "id": "pk02",
+   "cat": "product",
+   "title": "10쇼 · 4세대 암웨이 본격적인 시작",
+   "date": "2026-12-04",
+   "thumb": "pk02-t.jpg",
+   "pages": [
+    "pk02-1.jpg",
+    "pk02-2.jpg"
+   ]
+  },
+  {
+   "id": "pk03",
+   "cat": "product",
+   "title": "10쇼 · 글리스터 치아건강 솔루션",
+   "date": "2026-12-04",
+   "thumb": "pk03-t.jpg",
+   "pages": [
+    "pk03-1.jpg",
+    "pk03-2.jpg"
+   ]
+  },
+  {
+   "id": "pk04",
+   "cat": "product",
+   "title": "10쇼 · 리플렉서 1699 풋케어 (1안)",
+   "date": "2026-12-04",
+   "thumb": "pk04-t.jpg",
+   "pages": [
+    "pk04-1.jpg",
+    "pk04-2.jpg"
+   ]
+  },
+  {
+   "id": "pk05",
+   "cat": "product",
+   "title": "10쇼 · 리플렉서 1699 풋케어 (2안)",
+   "date": "2026-12-04",
+   "thumb": "pk05-t.jpg",
+   "pages": [
+    "pk05-1.jpg",
+    "pk05-2.jpg"
+   ]
+  },
+  {
+   "id": "pk06",
+   "cat": "product",
+   "title": "10쇼 · 리플렉서 1699 풋케어 (3안 · 4쪽)",
+   "date": "2026-12-04",
+   "thumb": "pk06-t.jpg",
+   "pages": [
+    "pk06-1.jpg",
+    "pk06-2.jpg",
+    "pk06-3.jpg",
+    "pk06-4.jpg"
+   ]
+  },
+  {
+   "id": "pk07",
+   "cat": "product",
+   "title": "10쇼 · 세탁세제 SA8 친환경 세제",
+   "date": "2026-12-04",
+   "thumb": "pk07-t.jpg",
+   "pages": [
+    "pk07-1.jpg",
+    "pk07-2.jpg"
+   ]
+  },
+  {
+   "id": "pk08",
+   "cat": "product",
+   "title": "10쇼 · 엣모스피어 스카이 공기청정기",
+   "date": "2026-12-04",
+   "thumb": "pk08-t.jpg",
+   "pages": [
+    "pk08-1.jpg",
+    "pk08-2.jpg"
+   ]
+  },
+  {
+   "id": "pk09",
+   "cat": "product",
+   "title": "10쇼 · e스프링 정수기 (1안)",
+   "date": "2026-12-04",
+   "thumb": "pk09-t.jpg",
+   "pages": [
+    "pk09-1.jpg",
+    "pk09-2.jpg"
+   ]
+  },
+  {
+   "id": "pk10",
+   "cat": "product",
+   "title": "10쇼 · e스프링 정수기 (2안)",
+   "date": "2026-12-04",
+   "thumb": "pk10-t.jpg",
+   "pages": [
+    "pk10-1.jpg"
+   ]
+  },
+  {
+   "id": "pk11",
+   "cat": "product",
+   "title": "10쇼 · e스프링 정수기 (3안)",
+   "date": "2026-12-04",
+   "thumb": "pk11-t.jpg",
+   "pages": [
+    "pk11-1.jpg"
+   ]
+  },
+  {
+   "id": "pk12",
+   "cat": "product",
+   "title": "10쇼 · 주방세제 친환경 세제 솔루션",
+   "date": "2026-12-04",
+   "thumb": "pk12-t.jpg",
+   "pages": [
+    "pk12-1.jpg",
+    "pk12-2.jpg"
+   ]
+  },
+  {
+   "id": "pk13",
+   "cat": "product",
+   "title": "10쇼 · 퀸 Ti 프리미엄 조리기구",
+   "date": "2026-12-04",
+   "thumb": "pk13-t.jpg",
+   "pages": [
+    "pk13-1.jpg",
+    "pk13-2.jpg"
+   ]
+  },
+  {
    "id": "pr01",
    "cat": "product",
    "title": "마그네슘 릴랙스 비교 포스터",
