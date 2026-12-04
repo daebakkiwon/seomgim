@@ -84,17 +84,6 @@
    ]
   },
   {
-   "id": "pg09",
-   "cat": "program",
-   "title": "소비자 & 리더 발굴 프로젝트",
-   "date": "2026-11-28",
-   "thumb": "pg09-t.jpg",
-   "pages": [
-    "pg09-1.jpg",
-    "pg09-2.jpg"
-   ]
-  },
-  {
    "id": "pk01",
    "cat": "product",
    "title": "10쇼 · 25센트 라이드 스마트 바이크",
@@ -326,16 +315,6 @@
    ]
   },
   {
-   "id": "pr09",
-   "cat": "product",
-   "title": "프로 레티놀 출시 프로모션",
-   "date": "2026-11-15",
-   "thumb": "pr09-t.jpg",
-   "pages": [
-    "pr09-1.jpg"
-   ]
-  },
-  {
    "id": "pr10",
    "cat": "product",
    "title": "NEW W디톡스 포스터",
@@ -374,6 +353,137 @@
    "thumb": "pr13-t.jpg",
    "pages": [
     "pr13-1.jpg"
+   ]
+  },
+  {
+   "id": "ev10",
+   "cat": "event",
+   "title": "원포원 커피차",
+   "date": "2026-12-02",
+   "thumb": "ev10-t.jpg",
+   "pages": [
+    "ev10-1.jpg"
+   ]
+  },
+  {
+   "id": "ev11",
+   "cat": "event",
+   "title": "크리스마스 퀸파티",
+   "date": "2026-12-02",
+   "thumb": "ev11-t.jpg",
+   "pages": [
+    "ev11-1.jpg"
+   ]
+  },
+  {
+   "id": "ev12",
+   "cat": "event",
+   "title": "점핑 위너스 크리스마스 축제",
+   "date": "2026-12-02",
+   "thumb": "ev12-t.jpg",
+   "pages": [
+    "ev12-1.jpg"
+   ]
+  },
+  {
+   "id": "ev13",
+   "cat": "event",
+   "title": "다이아몬드가 쏜다 · 리뷰 감사 초대장",
+   "date": "2026-12-02",
+   "thumb": "ev13-t.jpg",
+   "pages": [
+    "ev13-1.jpg"
+   ]
+  },
+  {
+   "id": "ev08",
+   "cat": "event",
+   "title": "소비자 & 리더 발굴 프로젝트",
+   "date": "2026-11-28",
+   "thumb": "ev08-t.jpg",
+   "pages": [
+    "ev08-1.jpg",
+    "ev08-2.jpg"
+   ]
+  },
+  {
+   "id": "ev09",
+   "cat": "event",
+   "title": "더마아키텍트 사용 콘테스트",
+   "date": "2026-11-28",
+   "thumb": "ev09-t.jpg",
+   "pages": [
+    "ev09-1.jpg"
+   ]
+  },
+  {
+   "id": "ev07",
+   "cat": "event",
+   "title": "점핑팀 리더 미팅 (11/27)",
+   "date": "2026-11-26",
+   "thumb": "ev07-t.jpg",
+   "pages": [
+    "ev07-1.jpg"
+   ]
+  },
+  {
+   "id": "ev06",
+   "cat": "event",
+   "title": "프로 레티놀 출시 프로모션",
+   "date": "2026-11-15",
+   "thumb": "ev06-t.jpg",
+   "pages": [
+    "ev06-1.jpg"
+   ]
+  },
+  {
+   "id": "ev05",
+   "cat": "event",
+   "title": "점핑 경주 스페셜 이벤트",
+   "date": "2026-11-10",
+   "thumb": "ev05-t.jpg",
+   "pages": [
+    "ev05-1.jpg"
+   ]
+  },
+  {
+   "id": "ev04",
+   "cat": "event",
+   "title": "점핑 스페셜 통합미팅 (9/22)",
+   "date": "2026-09-18",
+   "thumb": "ev04-t.jpg",
+   "pages": [
+    "ev04-1.jpg"
+   ]
+  },
+  {
+   "id": "ev01",
+   "cat": "event",
+   "title": "위너스 강서 OM (9/16)",
+   "date": "2026-09-11",
+   "thumb": "ev01-t.jpg",
+   "pages": [
+    "ev01-1.jpg"
+   ]
+  },
+  {
+   "id": "ev02",
+   "cat": "event",
+   "title": "2026 OSR 단체사진 촬영 안내",
+   "date": "2026-09-11",
+   "thumb": "ev02-t.jpg",
+   "pages": [
+    "ev02-1.jpg"
+   ]
+  },
+  {
+   "id": "ev03",
+   "cat": "event",
+   "title": "2026 OSR 소비자 초청 데이",
+   "date": "2026-09-11",
+   "thumb": "ev03-t.jpg",
+   "pages": [
+    "ev03-1.jpg"
    ]
   }
  ]
