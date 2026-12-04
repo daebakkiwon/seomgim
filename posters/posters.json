@@ -84,6 +84,24 @@
    ]
   },
   {
+   "id": "pk14",
+   "cat": "program",
+   "title": "10쇼 · 6·4·2 플랜 (8쪽)",
+   "date": "2026-12-04",
+   "thumb": "pk14-t.jpg",
+   "pages": [
+    "pk14-1.jpg",
+    "pk14-2.jpg",
+    "pk14-3.jpg",
+    "pk14-4.jpg",
+    "pk14-5.jpg",
+    "pk14-6.jpg",
+    "pk14-7.jpg",
+    "pk14-8.jpg"
+   ],
+   "low": true
+  },
+  {
    "id": "pr01",
    "cat": "product",
    "title": "마그네슘 릴랙스 비교 포스터",
@@ -365,6 +383,30 @@
    "pages": [
     "pk13-1.jpg",
     "pk13-2.jpg"
+   ],
+   "low": true
+  },
+  {
+   "id": "pk15",
+   "cat": "product",
+   "title": "10쇼 · 더블엑스 10대 건강식품",
+   "date": "2026-12-04",
+   "thumb": "pk15-t.jpg",
+   "pages": [
+    "pk15-1.jpg",
+    "pk15-2.jpg"
+   ],
+   "low": true
+  },
+  {
+   "id": "pk16",
+   "cat": "product",
+   "title": "10쇼 · e스프링 정수기 (4안)",
+   "date": "2026-12-04",
+   "thumb": "pk16-t.jpg",
+   "pages": [
+    "pk16-1.jpg",
+    "pk16-2.jpg"
    ],
    "low": true
   },
