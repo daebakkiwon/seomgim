@@ -1,0 +1,237 @@
+{
+ "updated": "2026-12-04",
+ "items": [
+  {
+   "id": "pg01",
+   "cat": "program",
+   "title": "수험생 장 건강 3-STEP 프로그램",
+   "date": "2026-12-04",
+   "thumb": "pg01-t.jpg",
+   "pages": [
+    "pg01-1.jpg"
+   ]
+  },
+  {
+   "id": "pg02",
+   "cat": "program",
+   "title": "수험생 장 건강 · 집중력 전단",
+   "date": "2026-12-04",
+   "thumb": "pg02-t.jpg",
+   "pages": [
+    "pg02-1.jpg",
+    "pg02-2.jpg"
+   ]
+  },
+  {
+   "id": "pg03",
+   "cat": "program",
+   "title": "겨울철 감기예방 면역증진 프로그램",
+   "date": "2026-12-04",
+   "thumb": "pg03-t.jpg",
+   "pages": [
+    "pg03-1.jpg"
+   ]
+  },
+  {
+   "id": "pg04",
+   "cat": "program",
+   "title": "겨울철 수면장애 개선 프로모션",
+   "date": "2026-12-02",
+   "thumb": "pg04-t.jpg",
+   "pages": [
+    "pg04-1.jpg"
+   ]
+  },
+  {
+   "id": "pg05",
+   "cat": "program",
+   "title": "암웨이 건강 · 뷰티 처방전",
+   "date": "2026-12-01",
+   "thumb": "pg05-t.jpg",
+   "pages": [
+    "pg05-1.jpg"
+   ]
+  },
+  {
+   "id": "pg06",
+   "cat": "program",
+   "title": "암웨이 건강 · 뷰티 처방전 (프리미엄)",
+   "date": "2026-12-01",
+   "thumb": "pg06-t.jpg",
+   "pages": [
+    "pg06-1.jpg"
+   ]
+  },
+  {
+   "id": "pg07",
+   "cat": "program",
+   "title": "수면장애 개선 프로그램",
+   "date": "2026-11-28",
+   "thumb": "pg07-t.jpg",
+   "pages": [
+    "pg07-1.jpg",
+    "pg07-2.jpg"
+   ]
+  },
+  {
+   "id": "pg08",
+   "cat": "program",
+   "title": "우리 동네 고객을 위한 추천 아이템",
+   "date": "2026-11-28",
+   "thumb": "pg08-t.jpg",
+   "pages": [
+    "pg08-1.jpg"
+   ]
+  },
+  {
+   "id": "pg09",
+   "cat": "program",
+   "title": "소비자 & 리더 발굴 프로젝트",
+   "date": "2026-11-28",
+   "thumb": "pg09-t.jpg",
+   "pages": [
+    "pg09-1.jpg",
+    "pg09-2.jpg"
+   ]
+  },
+  {
+   "id": "pr01",
+   "cat": "product",
+   "title": "마그네슘 릴랙스 비교 포스터",
+   "date": "2026-12-04",
+   "thumb": "pr01-t.jpg",
+   "pages": [
+    "pr01-1.jpg",
+    "pr01-2.jpg"
+   ]
+  },
+  {
+   "id": "pr02",
+   "cat": "product",
+   "title": "장 건강 · 마그네슘 릴랙스 A5 전단",
+   "date": "2026-12-04",
+   "thumb": "pr02-t.jpg",
+   "pages": [
+    "pr02-1.jpg",
+    "pr02-2.jpg"
+   ]
+  },
+  {
+   "id": "pr03",
+   "cat": "product",
+   "title": "뉴트리라이트 프로틴 포스터",
+   "date": "2026-12-02",
+   "thumb": "pr03-t.jpg",
+   "pages": [
+    "pr03-1.jpg",
+    "pr03-2.jpg"
+   ]
+  },
+  {
+   "id": "pr04",
+   "cat": "product",
+   "title": "스캘프 L400 탈모관리 포스터",
+   "date": "2026-11-28",
+   "thumb": "pr04-t.jpg",
+   "pages": [
+    "pr04-1.jpg",
+    "pr04-2.jpg"
+   ]
+  },
+  {
+   "id": "pr05",
+   "cat": "product",
+   "title": "마그네슘 릴랙스 3단 전단지",
+   "date": "2026-11-18",
+   "thumb": "pr05-t.jpg",
+   "pages": [
+    "pr05-1.jpg",
+    "pr05-2.jpg"
+   ]
+  },
+  {
+   "id": "pr06",
+   "cat": "product",
+   "title": "마그네슘 릴랙스 A4 전단지",
+   "date": "2026-11-18",
+   "thumb": "pr06-t.jpg",
+   "pages": [
+    "pr06-1.jpg",
+    "pr06-2.jpg"
+   ]
+  },
+  {
+   "id": "pr07",
+   "cat": "product",
+   "title": "비긴자로 포스터",
+   "date": "2026-11-18",
+   "thumb": "pr07-t.jpg",
+   "pages": [
+    "pr07-1.jpg",
+    "pr07-2.jpg"
+   ]
+  },
+  {
+   "id": "pr08",
+   "cat": "product",
+   "title": "W디톡스 양면 포스터",
+   "date": "2026-11-17",
+   "thumb": "pr08-t.jpg",
+   "pages": [
+    "pr08-1.jpg",
+    "pr08-2.jpg"
+   ]
+  },
+  {
+   "id": "pr09",
+   "cat": "product",
+   "title": "프로 레티놀 출시 프로모션",
+   "date": "2026-11-15",
+   "thumb": "pr09-t.jpg",
+   "pages": [
+    "pr09-1.jpg"
+   ]
+  },
+  {
+   "id": "pr10",
+   "cat": "product",
+   "title": "NEW W디톡스 포스터",
+   "date": "2026-11-12",
+   "thumb": "pr10-t.jpg",
+   "pages": [
+    "pr10-1.jpg"
+   ]
+  },
+  {
+   "id": "pr11",
+   "cat": "product",
+   "title": "오메가 드롭스 전단지",
+   "date": "2026-11-12",
+   "thumb": "pr11-t.jpg",
+   "pages": [
+    "pr11-1.jpg"
+   ]
+  },
+  {
+   "id": "pr12",
+   "cat": "product",
+   "title": "암웨이 미니 CHOICE",
+   "date": "2026-10-25",
+   "thumb": "pr12-t.jpg",
+   "pages": [
+    "pr12-1.jpg",
+    "pr12-2.jpg"
+   ]
+  },
+  {
+   "id": "pr13",
+   "cat": "product",
+   "title": "프로 레티놀 전단지",
+   "date": "2026-10-24",
+   "thumb": "pr13-t.jpg",
+   "pages": [
+    "pr13-1.jpg"
+   ]
+  }
+ ]
+}
