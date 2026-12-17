@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15",
+ "updated": "2026-12-17",
  "groups": [
   {
    "name": "",
@@ -55,6 +55,18 @@
     {
      "id": "PLVxzqH83Em5o",
      "title": "KSO"
+    },
+    {
+     "id": "PLIfD0N0FBni4",
+     "title": "에이스 제품강의"
+    },
+    {
+     "id": "PLDI9sKYokZPY",
+     "title": "에이스 비전과 가치"
+    },
+    {
+     "id": "PLRm4-DuI5Sck",
+     "title": "에이스 찬스미팅"
     }
    ]
   }
