@@ -1385,7 +1385,7 @@ select.sel{font-size:15px}
 
 /* ===== 제품·프로그램 포스터 ===== */
 .pst-slots{margin:8px 0;flex-wrap:wrap}
-.pst-slots .sbtn{flex:1 1 40%}
+.pst-slots .sbtn{flex:1 1 40%;min-width:max-content;white-space:nowrap;padding-left:4px;padding-right:4px}
 .md-h{margin:18px 0 8px;font-size:15px;color:var(--muted)}
 .md-h:first-child{margin-top:0}
 .md-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
@@ -1787,7 +1787,7 @@ window.CONTACTS = (() => {
 
 </script>
 <script>
-const APP_VER = '20261225-1533';   // 새 내용이 올라왔는지 알아보는 표시
+const APP_VER = '20261225-1539';   // 새 내용이 올라왔는지 알아보는 표시
 
 /* ============================================================
    섬김노트 — 데이터
@@ -7162,7 +7162,7 @@ window.GROWTH = {
 </script>
 <script>
 /* ============================================================
-   암웨이 관련 음원 — 유튜브 재생목록 바로가기 (프로모션·행사 포스터 버튼 옆)
+   암웨이 관련 음원 — 유튜브 재생목록 바로가기 (행사 포스터 버튼 옆)
    · 목록은 서버의 posters/playlists.json 에 따로 두어, 재생목록은 앱 업데이트 없이 더하고 뺄 수 있다
    · 유튜브에서 '일부 공개'나 '공개'인 재생목록만 넣는다 ('비공개'는 다른 사람이 열 수 없음)
    ============================================================ */
@@ -7203,7 +7203,7 @@ window.MEDIA = (() => {
 })();
 
 /* ============================================================
-   제품 포스터 · 프로그램 포스터 · 프로모션·행사 포스터 — 홈 화면 일정 버튼 바로 아래
+   제품 포스터 · 프로그램 포스터 · 행사 포스터 — 홈 화면 일정 버튼 바로 아래
    · 그림과 목록(posters/posters.json)은 서버에 따로 두어, 새 포스터는 앱 업데이트 없이 추가된다
    · 최근 것이 맨 위 · 누르면 크게 보기 · 공유(카톡 등)
    ============================================================ */
@@ -7212,7 +7212,7 @@ window.POSTERS = (() => {
   const CATS = {
     product: {name:'제품 포스터',     ic:'🧴', c:'--s3', b:'--s3b'},
     program: {name:'프로그램 포스터', ic:'📋', c:'--s5', b:'--s5b'},
-    event:   {name:'프로모션·행사 포스터', ic:'🎉', c:'--s4', b:'--s4b'},
+    event:   {name:'행사 포스터', ic:'🎉', c:'--s4', b:'--s4b'},
   };
   const say = t => (typeof toast === 'function' ? toast(t) : null);
   const e = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
