@@ -1423,7 +1423,14 @@ select.sel{font-size:15px}
 .ct-row input{flex:0 0 24px;width:24px;height:24px;accent-color:var(--accent)}
 .ct-n{flex:1;min-width:0;font-size:16.5px;overflow-wrap:anywhere}
 .ct-n small{color:var(--muted);font-size:13px}
-.ct-p{flex:0 0 auto;color:var(--muted);font-size:14.5px;white-space:nowrap}
+.ct-p{display:block;color:var(--muted);font-size:15px;margin-top:2px}
+.ct-cols{display:flex;justify-content:space-between;margin:14px 14px -4px;font-size:13.5px;font-weight:700;color:var(--muted)}
+button.ct-row{width:100%;text-align:left;border-width:0 0 1px;background:none;color:inherit;font:inherit}
+.ct-yes{flex:0 0 auto;font-size:14px;font-weight:700;color:var(--s1);background:var(--s1b);border-radius:99px;padding:5px 11px}
+/* 예상고객 입력 화면 — 이름·연락처·명단분류·사는 지역만 */
+.form-lite .cf-full{display:none!important}
+.form-lite .frow:has(> .cf-full:only-child){display:none}
+.lite-note{font-size:14px;color:var(--muted);line-height:1.6;margin:4px 0 0}
 .ct-bar{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line)}
 .ct-bar .btn{display:block;max-width:760px;margin:0 auto}
 .ct-bar .btn:disabled{opacity:.55}
@@ -1449,6 +1456,7 @@ body.ct-on .toast,body.ct-on #toast{bottom:calc(92px + env(safe-area-inset-botto
     </div>
     <div class="teamrow" id="teamBar"></div>
     <nav class="tabs">
+      <button class="tab" data-view="contacts">📇 연락처고객</button>
       <button class="tab on" data-view="dash">🏠 홈</button>
       <button class="tab" data-view="list">고객 목록 <span class="cnt" id="cntList"></span></button>
       <button class="tab" data-view="acts">섬김활동 <span class="cnt" id="cntActs"></span></button>
@@ -1476,33 +1484,36 @@ body.ct-on .toast,body.ct-on #toast{bottom:calc(92px + env(safe-area-inset-botto
 <script>
 /* ============================================================
    📇 연락처고객 — 휴대폰 연락처 전체를 고객리스트로 넣어 두고, 골라서 예상고객으로 옮긴다
+   · 한 분마다 이름 · 전화번호 · 예상고객 여부만 둔다. 예상고객에 넣어도 리스트에서 빠지지 않는다 (pid = 고객 id)
    · 자료는 DB.contacts 에 따로 둔다 (고객 DB.people 과 섞지 않아 홈·전화계획이 복잡해지지 않는다)
    · 안드로이드(크롬): 연락처 창에서 '모두 선택' / 아이폰: 연락처 앱에서 내보낸 파일(.vcf)
    ============================================================ */
 window.CONTACTS = (() => {
   const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const tel = v => String(v || '').replace(/[^\d+]/g, '').replace(/^(\+|00)?82(?=\d{8,})0?/, '0').replace(/\D/g, '');
-  const keyOf = c => tel(c.phone) || ('이름:' + String(c.name || '').trim());
+  const NONAME = '(이름 없음)';
+  const keyOf = c => (String(c.name || '').trim() || NONAME) + '|' + tel(c.phone);        // 이름과 번호가 모두 같을 때만 같은 분
   const store = () => { if(!Array.isArray(DB.contacts)) DB.contacts = []; return DB.contacts; };
   const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const picked = new Set(); let q = '';
 
-  /* 이미 고객으로 등록된 번호는 리스트에서 뺀다 */
-  function rows(){
-    const have = new Set(DB.people.map(p => tel(p.phone)).filter(Boolean));
-    return (DB.contacts || []).filter(c => !have.has(tel(c.phone)));
+  const rows = () => DB.contacts || [];
+  /* 예상고객 여부 — 이미 고객이면 그 고객을 돌려준다 (넣을 때 적은 id, 없으면 같은 번호) */
+  function finder(){
+    const id = new Map(), ph = new Map();
+    DB.people.forEach(p => { id.set(p.id, p); const t = tel(p.phone); if(t && !ph.has(t)) ph.set(t, p); });
+    return c => id.get(c.pid) || ph.get(tel(c.phone)) || null;
   }
   /* 여러 연락처 중 휴대폰 번호(01로 시작)를 먼저 고른다 */
   const bestTel = list => { const a = (list || []).map(tel).filter(Boolean); return a.find(x => /^01/.test(x)) || a[0] || ''; };
 
   function add(list){
     const all = store(), seen = new Set(all.map(keyOf)); let n = 0;
-    const have = new Set(DB.people.map(p => tel(p.phone)).filter(Boolean));
     list.forEach(c => {
       const name = String(c.name || '').trim(), phone = tel(c.phone);
       if(!name && !phone) return;
-      const k = keyOf({name, phone}); if(seen.has(k) || have.has(phone)) return;
-      seen.add(k); all.push({id:uid(), name:name || '(이름 없음)', phone:/^1\d{7}$/.test(phone) ? phone.slice(0, 4) + '-' + phone.slice(4) : phone ? fmtPhone(phone) : '', address:String(c.address || '').slice(0, 120)}); n++;
+      const k = keyOf({name, phone}); if(seen.has(k)) return;
+      seen.add(k); all.push({id:uid(), name:name || NONAME, phone:/^1\d{7}$/.test(phone) ? phone.slice(0, 4) + '-' + phone.slice(4) : phone ? fmtPhone(phone) : ''}); n++;
     });
     return n;
   }
@@ -1579,24 +1590,29 @@ window.CONTACTS = (() => {
     return `<button class="pstage" data-ctgo title="휴대폰 연락처에서 가져온 고객리스트">
       <span class="bar" style="background:var(--s6)"></span><div class="nm">연락처고객</div><div class="n">${rows().length}<small>명</small></div></button>`;
   }
+  const chip = () => `<button type="button" class="chip" data-ctgo>📇 연락처고객 ${rows().length}</button>`;     // 고객 목록 · 명단분류의 분류 줄
   function view(){
     const list = rows().map(c => ({c, s:window.splitContactName ? splitContactName(c.name) : {name:c.name, rest:''}}))
       .sort((a, b) => a.s.name.localeCompare(b.s.name, 'ko'));
-    const ids = new Set(list.map(x => x.c.id)); [...picked].forEach(id => { if(!ids.has(id)) picked.delete(id); });
+    const who = finder(), ids = new Set(list.filter(x => !who(x.c)).map(x => x.c.id)); [...picked].forEach(id => { if(!ids.has(id)) picked.delete(id); });
     if(!list.length) return `<div class="card empty"><div class="big">📇</div><h3>연락처고객이 없습니다</h3>
       <p>휴대폰 연락처 전체를 가져온 뒤,<br>예상고객으로 넣을 분만 고르시면 됩니다.</p>
       <button type="button" class="btn primary ct-big" data-ctbring>📇 연락처 전체 가져오기</button></div>`;
     return `<div class="ct-head"><h2>연락처고객 <b>${list.length}명</b></h2><button type="button" class="btn sm ghost" data-ctbring>연락처 다시 가져오기</button></div>
       <input id="ctQ" class="ct-q" type="search" placeholder="이름이나 번호로 찾기" value="${E(q)}" autocomplete="off">
-      <div class="ct-list">${list.map(({c, s}) => `<label class="ct-row" data-k="${E((c.name + ' ' + c.phone + ' ' + tel(c.phone)).toLowerCase())}">
-        <input type="checkbox" value="${E(c.id)}" ${picked.has(c.id) ? 'checked' : ''}><span class="ct-n"><b>${E(s.name)}</b>${s.rest ? ` <small>${E(s.rest)}</small>` : ''}</span><span class="ct-p">${E(c.phone)}</span></label>`).join('')}</div>
+      <div class="ct-cols"><span>이름 · 전화번호</span><span>예상고객</span></div>
+      <div class="ct-list">${list.map(({c, s}) => { const p = who(c), k = E((c.name + ' ' + c.phone + ' ' + tel(c.phone)).toLowerCase());
+        const nm = `<span class="ct-n"><b>${E(s.name)}</b>${s.rest ? ` <small>${E(s.rest)}</small>` : ''}<span class="ct-p">${E(c.phone) || '번호 없음'}</span></span>`;
+        return p ? `<button type="button" class="ct-row in" data-k="${k}" data-ctopen="${E(p.id)}">${nm}<span class="ct-yes">✓ ${E(stageOf(p.stage).name)}</span></button>`
+          : `<label class="ct-row" data-k="${k}">${nm}<input type="checkbox" value="${E(c.id)}" aria-label="예상고객에 넣기" ${picked.has(c.id) ? 'checked' : ''}></label>`; }).join('')}</div>
       <div class="ct-bar"><button type="button" class="btn primary ct-big" data-ctadd></button></div>`;
   }
   function bind(){
     document.body.classList.toggle('ct-on', VIEW === 'contacts');
     const v = document.getElementById('view');
-    v.querySelectorAll('[data-ctgo]').forEach(b => b.onclick = () => { VIEW = 'contacts'; render(); scrollTo(0, 0); });
+    v.querySelectorAll('[data-ctgo]').forEach(b => b.onclick = () => { VIEW = 'contacts'; render(); scrollTo(0, 0); if(!rows().length) bring(); });
     v.querySelectorAll('[data-ctbring]').forEach(b => b.onclick = bring);
+    v.querySelectorAll('[data-ctopen]').forEach(b => b.onclick = () => openDetail(b.dataset.ctopen));
     const btn = v.querySelector('[data-ctadd]'); if(!btn) return;
     const label = () => { btn.disabled = !picked.size; btn.textContent = picked.size ? `선택한 ${picked.size}명 예상고객에 넣기` : '예상고객에 넣을 분을 고르세요'; };
     const filter = () => { const k = q.trim().toLowerCase(); v.querySelectorAll('.ct-row').forEach(r => r.classList.toggle('hide', !!k && !r.dataset.k.includes(k))); };
@@ -1604,23 +1620,30 @@ window.CONTACTS = (() => {
     const qi = v.querySelector('#ctQ'); qi.oninput = () => { q = qi.value; filter(); };
     btn.onclick = () => {
       const go = rows().filter(c => picked.has(c.id)); if(!go.length) return;
+      let n = 0;
       go.forEach(c => {
+        const same = finder()(c); if(same){ c.pid = same.id; return; }                 // 같은 번호를 두 번 고른 경우
         const s = window.splitContactName ? splitContactName(c.name) : {name:c.name, rest:''};
         const rec = {id:uid(), createdAt:new Date().toISOString(), logs:[], name:s.name || c.name, phone:c.phone, stage:'prospect', team:'',
-          memberNo:'', address:c.address || '', source:'', tags:[], needs:'', route:'', family:'', network:'', memo:s.rest || '', nextAction:'', nextDate:''};
-        sysLog(rec, '연락처고객에서 예상고객으로'); DB.people.push(rec);
+          memberNo:'', address:'', source:'', tags:[], needs:'', route:'', family:'', network:'', memo:s.rest || '', nextAction:'', nextDate:''};
+        sysLog(rec, '연락처고객에서 예상고객으로'); DB.people.push(rec); c.pid = rec.id; n++;
       });
-      DB.contacts = store().filter(c => !picked.has(c.id)); picked.clear(); q = '';
-      save(); render(); toast(`${go.length}명을 예상고객에 넣었습니다`);
+      picked.clear(); q = '';
+      save(); render(); toast(`${n}명을 예상고객에 넣었습니다`);
     };
     label(); filter();
   }
-  return {tile, view, bind, merge, add, readVcf, count:() => rows().length};
+  /* 맨 앞 메뉴 — 리스트가 비어 있으면 누르는 순간 바로 연락처 가져오기가 열린다 (연락처 창은 손으로 눌렀을 때만 열 수 있다) */
+  document.addEventListener('DOMContentLoaded', () => {
+    const t = document.querySelector('.tab[data-view="contacts"]');
+    if(t) t.addEventListener('click', () => { if(!rows().length) bring(); });
+  });
+  return {tile, chip, view, bind, merge, add, readVcf, count:() => rows().length};
 })();
 
 </script>
 <script>
-const APP_VER = '20261225-1111';   // 새 내용이 올라왔는지 알아보는 표시
+const APP_VER = '20261225-1125';   // 새 내용이 올라왔는지 알아보는 표시
 
 /* ============================================================
    섬김노트 — 데이터
@@ -2591,7 +2614,7 @@ function viewList(){
   if(!people().length) return TEAM ? emptyTeam() : emptyAll();
   const rows = filtered();
 
-  const chips = `<button class="chip ${FILTER==='all'?'on':''}" data-f="all">전체 ${people().length}</button>` +
+  const chips = CONTACTS.chip() + `<button class="chip ${FILTER==='all'?'on':''}" data-f="all">전체 ${people().length}</button>` +
     STAGES.map(s => `<button class="chip ${FILTER===s.id?'on':''}" data-f="${s.id}">${s.name} ${countStage(s.id)}</button>`).join('');
 
   const body = personRows(rows);
@@ -2727,7 +2750,7 @@ function viewGroups(){
   const names = DB.groups.slice();
   if(groupCount(NOGROUP)) names.push(NOGROUP);
 
-  const cards = `<button class="chip ${!GFILTER ? 'on' : ''}" data-g="">전체 ${people().length}</button>` +
+  const cards = CONTACTS.chip() + `<button class="chip ${!GFILTER ? 'on' : ''}" data-g="">전체 ${people().length}</button>` +
     names.map(g => `<button class="chip ${GFILTER === g ? 'on' : ''}" data-g="${esc(g)}">${esc(g)} ${groupCount(g)}</button>`).join('');
 
   const rows = GFILTER
@@ -2853,7 +2876,8 @@ function openDetail(id){
   const next = STAGES[stageIdx(p.stage) + 1];
 
   // 새 고객 추가에서 적어둔 내용 — 있는 것만 보여준다
-  const info = [['팀분류', p.team], ['명단분류', p.source], ['주소', p.address], ['회원번호', p.memberNo]]
+  const lite = p.stage === 'prospect';
+  const info = (lite ? [['명단분류', p.source], ['사는 지역', p.address]] : [['팀분류', p.team], ['명단분류', p.source], ['주소', p.address], ['회원번호', p.memberNo]])
     .filter(x => x[1]);
 
   // 적어둔 것만 모아 '특이사항' 하나로 — 빈 항목은 아예 나오지 않는다
@@ -2911,8 +2935,8 @@ function openDetail(id){
         ${info.length ? `<div class="infoline">` +
           info.map(x => `<span><b>${x[0]}</b>${esc(x[1])}</span>`).join('') + `</div>` : ''}
 
-        <div class="section-title" style="margin-top:0">특이사항</div>
-        ${noteBox}
+        ${lite ? (bits.length ? '<div class="lite-note" style="margin-bottom:16px">적어 두신 다른 내용은 그대로 있습니다. 소비자가 되면 보입니다.</div>' : '')
+          : `<div class="section-title" style="margin-top:0">특이사항</div>${noteBox}`}
 
         <div class="section-title" style="margin-top:0">다음 섬김</div>
         <div class="dtf" style="margin-bottom:10px">
@@ -3059,7 +3083,7 @@ function openForm(id){
         <button class="x" data-close>×</button>
       </div>
       <div class="mbody">
-        <form id="custForm" autocomplete="on">
+        <form id="custForm" autocomplete="on" class="${cur === 'prospect' ? 'form-lite' : ''}">
         <div class="frow">
           <div class="f">
             <label>이름 *</label>
@@ -3121,7 +3145,7 @@ function openForm(id){
           </div>
         </div>
 
-        <div class="f full" style="margin-bottom:12px">
+        <div class="f full cf-full" style="margin-bottom:12px">
           <label>단계</label>
           <div class="stagepick" id="f_stage">
             ${STAGES.map(st => `<button type="button" class="sp" data-s="${st.id}"
@@ -3131,14 +3155,14 @@ function openForm(id){
         </div>
 
         <div class="frow">
-          <div class="f full">
+          <div class="f full cf-full">
             <label>추천인 (스폰서)</label>
             <select id="f_sponsor">${window.sponsorOptions ? sponsorOptions(p, (typeof TEAM === 'string' && TEAM.startsWith('los:')) ? TEAM.slice(4) : '') : '<option value="">— 본인이 직접 —</option>'}</select>
             <div class="hint">이 분을 소개한 분입니다. LOS 탭에서 라인(계보)으로 보입니다. 내가 직접 만난 분이면 비워두세요.</div>
           </div>
         </div>
         <div class="frow ${(DB.teams || []).some(t => teamCount(t) > 0) ? '' : 'hide'}">
-          <div class="f full">
+          <div class="f full cf-full">
             <label>팀분류 <small style="font-weight:600;color:var(--faint)">(예전 방식 · 추천인으로 라인을 보세요)</small></label>
             <select id="f_team">${teamOptions(p ? (p.team || '') : (TEAM.startsWith('los:') ? '' : TEAM))}</select>
             <div class="hint">레그별로 나눠 보실 때 씁니다. 안 쓰시면 비워두세요.</div>
@@ -3151,7 +3175,7 @@ function openForm(id){
         </div>
 
         <div class="frow">
-          <div class="f">
+          <div class="f cf-full">
             <label>회원번호</label>
             <input id="f_memberNo" value="${esc(p?.memberNo || '')}" placeholder="암웨이 회원번호" autocomplete="off">
             <label class="chkrow"><input type="checkbox" id="f_noteUser" ${p?.noteUser ? 'checked' : ''}> 섬김성장노트 사용 중 <small>(사업자 기준)</small></label>
@@ -3169,21 +3193,21 @@ function openForm(id){
 
         <div class="frow">
           <div class="f full">
-            <label>주소</label>
+            <label>${cur === 'prospect' ? '사는 지역' : '주소'}</label>
             <input id="f_address" name="address" value="${esc(p?.address || '')}"
                    placeholder="경기도 남양주" autocomplete="street-address">
           </div>
         </div>
 
         <div class="frow">
-          <div class="f full">
+          <div class="f full cf-full">
             <label>불편한 점 · 필요한 것</label>
             <textarea id="f_needs" placeholder="건강, 피부, 살림, 경제 등 — 지금 겪고 계신 불편이나 바라시는 것">${esc(p?.needs || '')}</textarea>
           </div>
         </div>
 
         <div class="frow">
-          <div class="f full">
+          <div class="f full cf-full">
             <label>고객동선확인</label>
             <div class="hint" style="margin:-2px 0 6px">자주 가시는 곳과 만나기 좋은 때</div>
             <textarea id="f_route" placeholder="평일 오전 — 아이 등원 후 한가하심&#10;화요일 요가 · 금요일 장보기&#10;직장 근처 카페에서 뵙기 편함">${esc(p?.route || '')}</textarea>
@@ -3191,14 +3215,14 @@ function openForm(id){
         </div>
 
         <div class="frow">
-          <div class="f full">
+          <div class="f full cf-full">
             <label>가족관계</label>
             <textarea id="f_family" placeholder="한 줄에 한 분씩 편하게 적으세요&#10;남편 김재호 45세 건설사 과장 — 피로, 술자리 잦음&#10;딸 김다은 12세 초등5 — 아토피">${esc(p?.family || '')}</textarea>
           </div>
         </div>
 
         <div class="frow">
-          <div class="f full">
+          <div class="f full cf-full">
             <label>주변인맥</label>
             <div class="hint" style="margin:-2px 0 6px">친정 · 시댁 · 이웃 · 친구 등 가까이 지내시는 분들</div>
             <textarea id="f_network" placeholder="친정 어머니 박순자 — 무릎 수술하심&#10;이웃 이미영 — 같은 아파트, 거의 매일 봄">${esc(p?.network || '')}</textarea>
@@ -3206,18 +3230,19 @@ function openForm(id){
         </div>
 
         <div class="frow">
-          <div class="f full">
+          <div class="f full cf-full">
             <label>태그 (관심사항)</label>
             <input id="f_tags" value="${esc((p?.tags || []).join(', '))}" placeholder="쉼표로 구분 · 예: 건강, 아토피, 뉴트리라이트" autocomplete="off">
           </div>
         </div>
 
         <div class="frow">
-          <div class="f full">
+          <div class="f full cf-full">
             <label>메모 (특이사항)</label>
             <textarea id="f_memo" placeholder="꼭 기억해둘 점, 조심할 점 등">${esc(p?.memo || '')}</textarea>
           </div>
         </div>
+        ${cur === 'prospect' ? '<div class="lite-note">회원번호 · 가족관계 · 불편한 점 같은 자세한 항목은 소비자가 되면 나옵니다.</div>' : ''}
         </form>
       </div>
       <div class="mfoot">
