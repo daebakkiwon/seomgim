@@ -1412,7 +1412,7 @@ select.sel{font-size:15px}
 .pst-img.big{width:200%;max-width:none;cursor:zoom-out}
 @media (max-width:420px){ .pst-grid{grid-template-columns:1fr 1fr;gap:10px} .pst-it b{font-size:13.5px} }
 /* 📇 연락처고객 */
-.ct-big{width:100%;min-height:52px;font-size:17px;font-weight:700}
+.ct-big{width:100%;min-height:52px;font-size:17px;font-weight:700;justify-content:center;text-align:center}
 .ct-once{margin:0 0 4px;font-size:15px;color:var(--muted);line-height:1.6}.ct-big+.ct-once{margin-top:8px;text-align:center}
 .ct-h{margin:16px 0 8px;font-size:16.5px}
 .ct-steps{list-style:none;margin:0;padding:0}
@@ -1451,6 +1451,16 @@ button.ct-row{width:100%;text-align:left;border-width:0 0 1px;background:none;co
 .ct-ask .btn{justify-content:center;text-align:center}
 body.ct-on .fab{display:none}
 body.ct-on .toast,body.ct-on #toast{bottom:calc(92px + env(safe-area-inset-bottom))}
+
+/* 내 자료 자동 보관 */
+.cl-p{margin:0 0 12px;font-size:15.5px;line-height:1.65}.cl-p.sm{margin:12px 0 0;font-size:14px;color:var(--muted)}
+.cl-form{display:grid;gap:14px}
+.cl-form label{display:grid;gap:6px;font-size:15px;font-weight:700}
+.cl-form label small{font-weight:500;color:var(--muted);font-size:13.5px}
+.cl-form input{width:100%;min-height:52px;border:1px solid var(--line);background:var(--panel-2);color:var(--text);border-radius:12px;padding:10px 14px;font-size:18px}
+.cl-err{font-size:15px;line-height:1.6;color:var(--danger)}.cl-err .btn{display:block;margin-top:8px}
+.cl-past{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:52px;margin-top:8px;font-size:16px}.cl-past span{color:var(--muted);font-size:14.5px}
+.cl-more{margin:18px 0}.cl-more summary{padding:12px 0;font-size:15px;color:var(--muted);cursor:pointer}
 
 .tabsep{flex:0 0 1px;align-self:center;height:18px;background:var(--line);margin:0 4px}
 </style>
@@ -1776,7 +1786,7 @@ window.CONTACTS = (() => {
 
 </script>
 <script>
-const APP_VER = '20261225-1453';   // 새 내용이 올라왔는지 알아보는 표시
+const APP_VER = '20261225-1520';   // 새 내용이 올라왔는지 알아보는 표시
 
 /* ============================================================
    섬김노트 — 데이터
@@ -2440,22 +2450,7 @@ function viewDash(){
   if(noNeeds)  checks.push(`불편한 점 · 니즈를 아직 못 적은 분 <strong style="color:var(--text)">${noNeeds}명</strong>`);
 
   return `
-    ${!total ? `<div class="card empty emptymini">
-      <div class="big">👥</div>
-      <h3>아직 등록된 고객이 없습니다</h3>
-      <p>첫 만남부터 기록하며 한 분씩 섬겨보세요.</p>
-      <button class="btn primary" id="emptyNew">+ 첫 고객 추가</button>
-      <button class="btn" id="emptyImport" style="margin-left:6px">명단 한 번에 불러오기</button>
-      <div class="lostnote">
-        <b>😥 전에 쓰던 자료가 안 보이나요?</b> 지워진 것이 아니라 <u>전에 쓰던 브라우저 안</u>에 남아 있습니다.
-        ${(navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches))
-          ? '홈 화면 앱은 자료를 따로 저장합니다. <b>전에 쓰던 브라우저(사파리·크롬)</b>에서 이 주소를 열어 <b>데이터 → 📋 백업 글 복사</b> 후, 여기 <b>데이터 → 붙여넣어 되살리기</b>에 넣으면 그대로 돌아옵니다.'
-          : '전에 쓰던 브라우저나 홈 화면 앱에서 이 주소를 열어 <b>데이터 → 📋 백업 글 복사</b> 후, 여기 <b>데이터 → 붙여넣어 되살리기</b>에 넣으면 그대로 돌아옵니다.'}
-        <br><b>☁️ 자동 백업</b>을 켜 두셨다면 <b>데이터 → 같은 휴대폰 번호로 자동 백업 켜기</b>가 가장 빠릅니다. 서버 자료를 찾아 그대로 되살립니다.
-        <button type="button" class="btn sm" id="lostHelp">자세히 보기</button>
-      </div>
-    </div>` : ''}
-    ${CONTACTS.dupBar()}<div class="pipeline">${CONTACTS.tile()}${pipe}</div>
+    ${window.CLOUD ? CLOUD.bar() : ''}${CONTACTS.dupBar()}<div class="pipeline">${CONTACTS.tile()}${pipe}</div>
 
     <div class="section-title">이번 주 섬김활동</div>
     ${soonHtml}
@@ -2484,7 +2479,7 @@ function viewDash(){
          <b>예전 자료를 읽지 못했습니다.</b><br>
          덮어쓰지 않고 그대로 두었습니다. 데이터 화면에서 되살리기를 해보세요.
        </div><button class="btn sm" id="goBackup">데이터 열기</button></div>` : ''}
-    ${!total ? '' : bk === null
+    ${!total || (window.CLOUD && CLOUD.on()) ? '' : bk === null
       ? `<div class="card bkwarn"><div>
            <b>아직 백업한 적이 없습니다.</b><br>
            휴대폰 저장공간을 비우면 명단이 사라질 수 있습니다.
@@ -2736,9 +2731,7 @@ function emptyAll(){
   return `<div class="card empty" style="margin-top:24px">
     <div class="big">👥</div>
     <h3>아직 등록된 고객이 없습니다</h3>
-    <p>첫 만남부터 기록하며 한 분씩 섬겨보세요.</p>
-    <button class="btn primary" id="emptyNew">+ 첫 고객 추가</button>
-    <button class="btn" id="emptyImport" style="margin-left:6px">명단 한 번에 불러오기</button>
+    <p>홈의 <b>연락처고객</b>이나 오른쪽 아래 <b>+</b>로 넣으실 수 있습니다.</p>
   </div>`;
 }
 
@@ -4332,7 +4325,7 @@ function openData(){
             지금 쓰시는 것 — <b style="color:var(--text)">${esc(APP_VER)}</b>
           </div>
           <button type="button" class="btn primary" id="doUpgrade">🔄 최신으로 받기</button>
-        <div class="hint" id="persistNote" style="margin-top:8px">${window.STORAGE_PERSIST ? '🔒 저장공간 보호: 켜짐 — 휴대폰 공간이 부족해도 이 앱 자료는 지우지 않습니다' : '⚠️ 저장공간 보호: 아직 아님 — 홈 화면 앱으로 설치하면 켜집니다. 백업 글을 카톡에 보관해 두세요'}</div>
+        <div class="hint" id="persistNote" style="margin-top:8px">${window.STORAGE_PERSIST ? '🔒 저장공간 보호: 켜짐 — 휴대폰 공간이 부족해도 이 앱 자료는 지우지 않습니다' : ''}</div>
         </div>
 
         <div id="cbHost"></div>
@@ -7331,34 +7324,30 @@ window.POSTERS = (() => {
 })();
 
 /* ============================================================
-   ☁️ 서버 자동 백업 — 휴대폰 자료가 지워져도 '복구 번호'로 되살린다
-   · 복구 번호(예: AB12-CD34)로 열쇠를 만들어 자료를 암호화한 뒤 팀 서버(Firestore)에 올린다
-     → 번호가 없으면 서버 관리자도 내용을 볼 수 없다
-   · 저장할 때마다 20초 뒤 자동 백업 (하루 몇 번이든), 앱을 떠날 때도 한 번
-   · 되살리기: 데이터 화면에서 복구 번호 입력 → 그대로 내려받아 복원
+   ☁️ 내 자료 자동 보관 — 휴대폰 번호 + 비밀번호
+   · 번호와 비밀번호로 열쇠를 만들어 자료를 암호화한 뒤 팀 서버(Firestore backups)에 둔다 → 비밀번호 없이는 서버 관리자도 못 본다
+   · 저장하면 5초 뒤 자동으로 올리고, 앱을 열 때 서버가 더 새것이면 자동으로 받는다 (사파리·홈 화면 앱·다른 휴대폰이 모두 같은 자료)
+   · 두 곳에서 고쳤으면 지난번에 맞춘 상태(BASE 지문)와 견주어 고친 쪽을 살린다. 고객이 갑자기 절반 넘게 줄면 저절로 따르지 않고 묻는다(hold)
+   · 하루 한 벌씩 이레치를 따로 둔다 (slot)
+   · 비밀번호를 정하면 '번호만' 칸에는 moved 표시만 남긴다 → 비밀번호가 틀렸는지 알 수 있고, 번호만으로는 열리지 않는다
+   · 서버 규칙: 읽기·쓰기만 되고 지우기는 안 된다 → 지울 때는 빈 내용으로 덮는다
    ============================================================ */
 window.CLOUD = (() => {
-  const KEY = 'crm.cloud';                                   // {code, id, last, n}
-  const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';          // 헷갈리는 0·O·1·I 제외
+  const KEY = 'crm.cloud';                                   // {code, base:서버 판 번호, synced:그때 DB.updatedAt, last, n, day, hold}
+  const BASE = 'crm.cloud.base';                             // 지난번 서버와 맞췄을 때의 지문 {항목: 지문}
   const say = t => (typeof toast === 'function' ? toast(t) : null);
   let ST = (() => { try{ return JSON.parse(localStorage.getItem(KEY) || 'null') || null; }catch(e){ return null; } })();
   const put = () => { try{ localStorage.setItem(KEY, JSON.stringify(ST)); }catch(e){} };
   const fb = () => (window.GROWTH && GROWTH.fb) ? GROWTH.fb() : null;
   const enc = new TextEncoder(), dec = new TextDecoder();
 
-  function genCode(){
-    const a = new Uint8Array(8); crypto.getRandomValues(a);
-    let s = ''; for(let i = 0; i < 8; i++) s += ALPHA[a[i] % ALPHA.length];
-    return s.slice(0, 4) + '-' + s.slice(4);
-  }
   const normOld = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/0/g, 'O').replace(/1/g, 'I');
   const normPhone = p => String(p || '').replace(/\D/g, '');
   const normWord = w => String(w || '').trim().replace(/\s+/g, '').toUpperCase();
   /* 복구 번호 = 본인 휴대폰 번호 + 비밀 단어 → "01012345678|GO2030" (옛 방식 8글자 번호도 그대로 됨) */
   const makeCode = (phone, word) => normPhone(phone) + '|' + normWord(word);   // 단어가 없으면 "01012345678|" 
   const norm = c => (String(c || '').includes('|') ? c : normOld(c));
-  const pretty = c => { if(!c) return ''; if(c.includes('|')){ const [p, w] = c.split('|'); return `${p.replace(/^(\d{3})(\d{3,4})(\d{4})$/, '$1-$2-$3')}${w ? ' · ' + w : ' (번호만)'}`; } const n = normOld(c); return n.slice(0, 4) + '-' + n.slice(4, 8); };
-  const validPair = (phone, word) => { const p = normPhone(phone), w = normWord(word); if(p.length < 10 || p.length > 11) return '휴대폰 번호 10~11자리를 넣어 주세요'; if(w && w.length < 4) return '비밀 단어는 4글자 이상으로 정해 주세요 (예: GO2030)'; return ''; };
+  const fmtTel = p => String(p || '').replace(/^(\d{3})(\d{3,4})(\d{4})$/, '$1-$2-$3');
   const b64 = u8 => { let s = ''; for(let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
   const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   const hex = u8 => [...u8].map(b => b.toString(16).padStart(2, '0')).join('');
@@ -7398,199 +7387,325 @@ window.CLOUD = (() => {
   }
 
   const PART = 700000;                                      // 문서 1MB 제한 → 70만 자씩 나눠 저장
-  let T = null, busy = false, lastErr = '', serverN = 0;
-  async function upload(reason){
-    const f = fb(); if(!ST || !ST.code || !f || !f.FS || !f.ME || busy) return false;
-    if(typeof DB === 'undefined' || !DB) return false;
-    if(typeof LOAD_BROKEN !== 'undefined' && LOAD_BROKEN && !DB.people.length) return false;
-    const cN = (DB.contacts || []).length;
-    if(!DB.people.length && !cN && reason !== 'now') return false;              // 빈 앱은 올리지 않는다
-    busy = true; serverN = 0;
-    try{
-      const {key, id} = await keys(ST.code);
-      if(!DB.people.length){                                                    // 고객이 0명이면 서버의 좋은 백업을 절대 덮어쓰지 않는다
-        const m = await f.FS.collection('backups').doc(id).get();
-        if(m.exists && m.data().n > 0){ serverN = m.data().n; throw new Error(`서버에 ${serverN}명 자료가 있어 덮어쓰지 않았습니다`); }
-        if(!cN) throw new Error('아직 고객이 없어서 올리지 않았습니다');
-      }
-      const json = JSON.stringify(DB);
-      const e = await encrypt(key, json);
-      const parts = []; for(let i = 0; i < e.data.length; i += PART) parts.push(e.data.slice(i, i + PART));
-      const doc = f.FS.collection('backups').doc(id);
-      const batch = f.FS.batch();
-      parts.forEach((p, i) => batch.set(doc.collection('p').doc(String(i)), {i, d:p}));
-      batch.set(doc, {v:1, iv:e.iv, gz:e.gz, parts:parts.length, n:DB.people.length, bytes:json.length,
-        name:(window.GROWTH && GROWTH.myName ? GROWTH.myName() : ''), app:(typeof APP_VER === 'string' ? APP_VER : ''),
-        updated:firebase.firestore.FieldValue.serverTimestamp(), by:f.ME.uid});
-      await batch.commit();
-      ST.last = new Date().toISOString(); ST.n = DB.people.length; ST.id = id; lastErr = ''; put();
-      document.dispatchEvent(new Event('cloud:updated'));
-      return true;
-    }catch(err){ lastErr = (err && err.message) || String(err); return false; }
-    finally{ busy = false; }
-  }
-  function schedule(ms){ if(!ST || !ST.code) return; clearTimeout(T); T = setTimeout(() => upload('auto'), ms == null ? 20000 : ms); }
+  const col = () => fb().FS.collection('backups');
+  const now = () => firebase.firestore.FieldValue.serverTimestamp();
+  const hasPass = () => !!(ST && ST.code && ST.code.includes('|') && ST.code.split('|')[1]);
+  const phoneOf = c => (c && c.includes('|') ? c.split('|')[0] : '');
+  const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  let T = null, busy = false, again = false, quiet = false, lastErr = '', moved = false;
 
-  async function fetchBackup(code){
-    const f = fb(); if(!f || !f.FS) throw new Error('팀 서버에 연결되지 않았습니다. 인터넷을 확인해 주세요');
-    if(!f.ME){ try{ await f.AUTH.signInAnonymously(); }catch(e){} }
-    const {key, id} = await keys(code);
-    const doc = f.FS.collection('backups').doc(id);
-    const m = await doc.get();
-    if(!m.exists) throw new Error('이 복구 번호로 저장된 자료가 없습니다. 번호를 다시 확인해 주세요');
-    const meta = m.data();
-    const ps = await doc.collection('p').get();
-    const arr = []; ps.forEach(d => { const x = d.data(); arr[x.i] = x.d; });
-    if(arr.length < meta.parts || arr.some(x => x == null)) throw new Error('자료 일부를 받지 못했습니다. 다시 시도해 주세요');
-    let text;
-    try{ text = await decrypt(key, meta.iv, arr.join(''), meta.gz); }
-    catch(e){ throw new Error('복구 번호가 맞지 않습니다'); }
-    const d = JSON.parse(text);
-    if(!d || !Array.isArray(d.people)) throw new Error('자료 형식이 다릅니다');
-    return {d, meta};
+  /* ---------- 지문과 합치기 ---------- */
+  function hash(str){                                        // 짧고 빠른 지문 (cyrb53)
+    let a = 0xdeadbeef, b = 0x41c6ce57;
+    for(let i = 0; i < str.length; i++){ const c = str.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
+    a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+    b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+    return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36);
   }
-  function applyBackup(d){
-    if(typeof migrate === 'function') migrate(d);
-    DB = { people:d.people, groups:d.groups || DEFAULT_GROUPS.slice(), teams:d.teams || [], contacts:CONTACTS.merge(d.contacts, DB && DB.contacts), lastBackup:d.lastBackup || null, growth:d.growth || (DB && DB.growth), updatedAt:null };
+  const H = v => hash(JSON.stringify(v));
+  const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
+  /* 자료를 낱낱의 항목으로 편다: 고객 한 분, 연락처 한 분, 분류·팀 이름, 성장노트는 날짜·주 단위 */
+  function units(d){
+    const m = new Map();
+    (d.people || []).forEach(p => m.set('p:' + p.id, p));
+    (d.contacts || []).forEach(c => m.set('c:' + c.id, c));
+    (d.groups || []).forEach(x => m.set('s:' + x, x));
+    (d.teams || []).forEach(x => m.set('t:' + x, x));
+    Object.entries(d.growth || {}).forEach(([k, v]) => {
+      if(isObj(v)){ m.set('g:' + JSON.stringify([k]), {}); Object.entries(v).forEach(([k2, v2]) => { if(v2 !== undefined) m.set('g:' + JSON.stringify([k, k2]), v2); }); }
+      else if(v !== undefined) m.set('g:' + JSON.stringify([k]), v);
+    });
+    return m;
+  }
+  const finger = d => { const o = {}; units(d).forEach((v, k) => { o[k] = H(v); }); return o; };
+  const sameFinger = (a, b) => { const x = Object.keys(a); return x.length === Object.keys(b).length && x.every(k => a[k] === b[k]); };
+  const readBase = () => { try{ return JSON.parse(localStorage.getItem(BASE) || 'null'); }catch(e){ return null; } };
+  const writeBase = f => { try{ localStorage.setItem(BASE, JSON.stringify(f)); }catch(e){ try{ localStorage.removeItem(BASE); }catch(_){} } };
+  const blankV = v => v == null || v === '' || v === false || (Array.isArray(v) && !v.length);
+  function both(k, a, b){                                    // 양쪽에서 고친 항목: a 를 앞세우되 b 에만 있는 내용도 살린다
+    if(k[0] !== 'p' && k[0] !== 'c') return a;
+    const o = Object.assign({}, b); Object.keys(a).forEach(x => { if(!blankV(a[x]) || !(x in o)) o[x] = a[x]; });
+    if(k[0] === 'p'){
+      const seen = new Set(); o.logs = [...(a.logs || []), ...(b.logs || [])].filter(l => { const i = l && (l.id || H(l)); if(!i || seen.has(i)) return false; seen.add(i); return true; }).sort((x, y) => String(x.at || '').localeCompare(String(y.at || '')));
+      o.tags = [...new Set([...(a.tags || []), ...(b.tags || [])])];
+      const m = String(a.memo || ''), n = String(b.memo || ''); o.memo = m.includes(n) ? m : n.includes(m) ? n : m + '\n' + n;
+    }
+    return o;
+  }
+  /* L 이 기기, S 서버, B 지난번 지문(없으면 null → 아무것도 빼지 않고 합친다) */
+  function join(L, S, B, preferServer){
+    const l = units(L), s = units(S), out = {people:[], contacts:[], groups:[], teams:[], growth:{}}; let dropped = 0;
+    new Set([...l.keys(), ...s.keys()]).forEach(k => {
+      const x = l.get(k), y = s.get(k), hx = l.has(k) ? H(x) : null, hy = s.has(k) ? H(y) : null, b = B ? B[k] : undefined; let v;
+      if(hx && hy) v = hx === hy ? x : b && hx === b ? y : b && hy === b ? x : preferServer ? both(k, y, x) : both(k, x, y);
+      else if(hx){ if(b && hx === b){ if(k[0] === 'p') dropped++; return; } v = x; }         // 다른 곳에서 지운 분
+      else { if(b && hy === b) return; v = y; }                                                // 이 기기에서 지운 분
+      if(k[0] === 'p') out.people.push(v); else if(k[0] === 'c') out.contacts.push(v); else if(k[0] === 's') out.groups.push(v); else if(k[0] === 't') out.teams.push(v);
+      else { const q = JSON.parse(k.slice(2)); if(q.length === 1){ if(!(isObj(v) && isObj(out.growth[q[0]]))) out.growth[q[0]] = isObj(v) ? {} : v; } else { if(!isObj(out.growth[q[0]])) out.growth[q[0]] = {}; out.growth[q[0]][q[1]] = v; } }
+    });
+    out.contacts = CONTACTS.merge(out.contacts, []);
+    return {out, dropped};
+  }
+  function setDB(d){
+    const old = (typeof DB !== 'undefined' && DB) || {};
+    DB = {people:d.people || [], groups:d.groups && d.groups.length ? d.groups : DEFAULT_GROUPS.slice(), teams:d.teams || [], contacts:d.contacts || [],
+      lastBackup:old.lastBackup || d.lastBackup || null, growth:d.growth && Object.keys(d.growth).length ? d.growth : old.growth, nameCleaned:old.nameCleaned || d.nameCleaned || false, updatedAt:null};
     if(typeof LOAD_BROKEN !== 'undefined') LOAD_BROKEN = null;
-    save(); if(typeof render === 'function') render();
+    quiet = true; try{ save(); if(typeof render === 'function') render(); }finally{ quiet = false; }
+  }
+
+  /* ---------- 서버와 주고받기 ---------- */
+  const verOf = m => m.ver || 'u' + (m.updated && m.updated.toMillis ? m.updated.toMillis() : 0);
+  const net = e => /offline|unavailable|network|Failed to get/i.test((e && (e.code + ' ' + e.message)) || '') ? '인터넷 연결을 확인해 주세요' : (e && e.message) || String(e);
+  async function ready(){
+    const f = fb(); if(!f || !f.FS) throw new Error('팀 서버에 연결되지 않았습니다. 인터넷을 확인해 주세요');
+    if(!f.ME && !(f.AUTH && f.AUTH.currentUser)) await f.AUTH.signInAnonymously();
+  }
+  const myUid = () => { const f = fb(); return (f.ME || f.AUTH.currentUser || {}).uid || ''; };
+  async function meta(id){ const m = await col().doc(id).get({source:'server'}); return m.exists ? m.data() : null; }
+  async function pull(id, key, m){
+    const ps = await col().doc(id).collection('p').get({source:'server'});
+    const arr = []; ps.forEach(d => { const x = d.data(); if(x.i < m.parts) arr[x.i] = x.d; });
+    if(arr.length < m.parts || arr.some(x => x == null)) throw new Error('자료 일부를 받지 못했습니다. 다시 시도해 주세요');
+    let d; try{ d = JSON.parse(await decrypt(key, m.iv, arr.join(''), m.gz)); }catch(e){ throw new Error('자료를 여는 중에 서버 내용이 바뀌었습니다. 다시 시도해 주세요'); }
+    if(!d || !Array.isArray(d.people)) throw new Error('자료 형식이 다릅니다');
+    return typeof migrate === 'function' ? migrate(d) : d;
+  }
+  async function fetchBackup(code){
+    await ready(); const {key, id} = await keys(code), m = await meta(id);
+    if(!m || !m.parts) throw new Error('저장된 자료가 없습니다');
+    return {d:await pull(id, key, m), meta:m};
+  }
+  async function payload(key){
+    const at = DB.updatedAt, f = finger(DB), json = JSON.stringify(DB), n = DB.people.length, cn = (DB.contacts || []).length;
+    const e = await encrypt(key, json), parts = []; for(let i = 0; i < e.data.length; i += PART) parts.push(e.data.slice(i, i + PART));
+    return {at, f, n, parts, head:{v:1, iv:e.iv, gz:e.gz, parts:parts.length, n, cn, bytes:json.length, name:(window.GROWTH && GROWTH.myName ? GROWTH.myName() : ''), app:(typeof APP_VER === 'string' ? APP_VER : '')}};
+  }
+  const newVer = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  /* 서버가 expect 판 그대로일 때만 올린다 (그 사이 다른 기기가 올렸으면 false) */
+  async function writeDoc(id, P, expect){
+    const ver = newVer(), ref = col().doc(id);
+    const ok = await fb().FS.runTransaction(async t => {
+      const m = await t.get(ref), cur = m.exists ? verOf(m.data()) : null;
+      if(expect !== undefined && cur !== expect) return false;
+      P.parts.forEach((d, i) => t.set(ref.collection('p').doc(String(i)), {i, d}));
+      t.set(ref, Object.assign({}, P.head, {ver, updated:now(), by:myUid()})); return true;
+    });
+    return ok ? ver : null;
+  }
+  async function wipe(code, stub){                           // 지우기 대신 빈 내용으로 덮는다
+    const {id} = await keys(code), ids = [id]; for(const s of SLOTS) ids.push((await keys(code + '#' + s)).id);
+    for(const x of ids){
+      const m = await meta(x); if(!m && !(stub && x === id)) continue;
+      const b = fb().FS.batch(); for(let i = 0; i < ((m && m.parts) || 0); i++) b.set(col().doc(x).collection('p').doc(String(i)), {i, d:''});
+      b.set(col().doc(x), {v:1, moved:true, iv:'', gz:false, parts:0, n:0, bytes:0, name:'', app:(typeof APP_VER === 'string' ? APP_VER : ''), ver:newVer(), updated:now(), by:myUid()}); await b.commit();
+    }
+  }
+  const SLOTS = ['0', '1', '2', '3', '4', '5', '6', 'u'];    // 요일마다 한 벌 + 되돌리기 직전 한 벌
+  async function slot(name, P){ const {key, id} = await keys(ST.code + '#' + name); await writeDoc(id, P || await payload(key)); }
+
+  const shrunk = (was, is) => was - is >= 10 && is < was / 2;
+  /* 열어 놓은 창이나 적던 글이 있으면 건드리지 않는다 */
+  const calm = () => { const m = document.getElementById('modal'), a = document.activeElement; return !(m && m.innerHTML.trim()) && !document.querySelector('.overlay') && !(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'checkbox'); };
+  const mark = o => { Object.assign(ST, o); put(); };
+
+  async function step(o){
+    const code = ST.code; await ready();
+    const {key, id} = await keys(code), m = await meta(id);
+    if(!ST || ST.code !== code) return false;
+    if(m && m.moved && !o.rekey){ moved = true; ST = null; put(); try{ localStorage.removeItem(BASE); }catch(e){} return false; }        // 다른 곳에서 비밀번호를 바꿨다
+    const v = m ? verOf(m) : null;
+    if(m && m.parts > 0 && v !== ST.base){
+      const S = await pull(id, key, m);
+      if(!ST || ST.code !== code) return false;
+      if(!o.force && !calm()){ schedule(6000); return false; }
+      let B = readBase(); const fS = finger(S);
+      if(!B && ST.last && m.updated && Math.abs(m.updated.toMillis() - new Date(ST.last)) < 120000) B = fS;                     // 옛 방식으로 이 기기가 마지막에 올린 것
+      const {out, dropped} = join(DB, S, B, !B);
+      if(!o.follow && shrunk(DB.people.length, DB.people.length - dropped)){ mark({hold:{kind:'pull', n:S.people.length}}); return false; }
+      const had = finger(DB), fO = finger(out);
+      if(!sameFinger(had, fO)){ setDB(out); if(!o.silent) say('다른 곳에서 고친 자료를 받았습니다'); }
+      writeBase(fS); mark({base:v, synced:sameFinger(fS, finger(DB)) ? DB.updatedAt : '', n:m.n, last:new Date().toISOString(), hold:null});
+    }
+    if(DB.updatedAt === ST.synced && m && !o.push) return true;
+    const B = readBase(); if(B && m && !o.push && sameFinger(B, finger(DB))){ mark({synced:DB.updatedAt}); return true; }           // 저장은 했지만 달라진 것이 없다
+    if(typeof LOAD_BROKEN !== 'undefined' && LOAD_BROKEN) return false;
+    const was = m ? (m.n || 0) : 0, empty = !DB.people.length && !(DB.contacts || []).length;
+    if(!o.push && ((empty && was + ((m && m.cn) || 0) > 0) || (!DB.people.length && was > 0) || shrunk(was, DB.people.length))){ mark({hold:{kind:'push', n:was}}); return false; }
+    const P = await payload(key), ver = await writeDoc(id, P, v);
+    if(!ST || ST.code !== code) return false;
+    if(!ver) return 'again';
+    writeBase(P.f); mark({base:ver, synced:P.at, n:P.n, last:new Date().toISOString(), hold:null});
+    const day = new Date().toDateString();
+    if(ST.day !== day && P.n){ try{ await slot(String(new Date().getDay())); if(ST) mark({day}); }catch(e){} }
+    return true;
+  }
+  async function sync(o){
+    o = o || {}; if(!ST || !ST.code || typeof DB === 'undefined' || !DB) return false;
+    if(busy){ if(!o.force) { again = true; return false; } for(let i = 0; i < 60 && busy; i++) await new Promise(r => setTimeout(r, 250)); if(busy) throw new Error('잠시 뒤 다시 눌러 주세요'); }
+    if(!o.force && !(fb() && fb().ME)){ schedule(4000); return false; }
+    busy = true; let ok = false; lastErr = '';
+    try{ for(let i = 0; i < 4; i++){ ok = await step(o); if(ok !== 'again') break; } if(ok === 'again') throw new Error('다른 기기가 함께 쓰고 있습니다. 곧 다시 맞춥니다'); }
+    catch(e){ ok = false; lastErr = net(e); if(o.force){ busy = false; throw new Error(lastErr); } schedule(60000); }
+    finally{ busy = false; if(again){ again = false; schedule(1500); } paint(); }
+    return ok;
+  }
+  function schedule(ms){ if(!ST || !ST.code) return; clearTimeout(T); T = setTimeout(() => { T = null; sync(); }, ms == null ? 5000 : ms); }
+
+  /* ---------- 시작하기 (번호 + 비밀번호) ---------- */
+  /* 새 열쇠로 옮긴다: 올리고 → 다시 읽어 확인한 뒤에만 옛 칸을 비운다 */
+  async function rekey(code){
+    const old = ST, oldBase = readBase();
+    ST = {code}; try{ localStorage.removeItem(BASE); }catch(e){}
+    try{
+      await sync({force:true, push:true, rekey:true, silent:true});                      // 전에 쓰던 비밀번호로 되돌리는 경우도 있다
+      const back = await fetchBackup(code);
+      if(back.d.people.length !== DB.people.length) throw new Error('확인하지 못했습니다. 다시 눌러 주세요');
+    }catch(e){ ST = old; put(); if(oldBase) writeBase(oldBase); throw e; }
+    put();
+    if(old && old.code && norm(old.code) !== norm(code)) await wipe(old.code, true);
+    const p0 = makeCode(phoneOf(code), ''), m0 = await meta((await keys(p0)).id);
+    if(!m0 || !m0.parts) await wipe(p0, true);
+  }
+  async function enter(phone, pass, o){
+    const p = normPhone(phone), w = normWord(pass), code = makeCode(p, w), p0 = makeCode(p, '');
+    if(p.length < 10 || p.length > 11) return {msg:'휴대폰 번호를 끝까지 적어 주세요'};
+    if(w.length < 4) return {msg:'비밀번호를 6자리 이상으로 적어 주세요'};
+    await ready();
+    const m = await meta((await keys(code)).id);
+    if(m && !m.moved){                                        // 이미 쓰던 번호와 비밀번호
+      const mine = ST && ST.code;
+      if(mine && norm(mine) !== code) await sync({force:true, silent:true});
+      if(DB.people.length && m.n){
+        const {d} = await fetchBackup(code), ids = new Set(d.people.map(x => x.id)), extra = DB.people.filter(x => !ids.has(x.id)).length;
+        if(extra && !await askConfirm(`보관된 자료 ${d.people.length}명에 이 기기에만 있는 ${extra}명을 합칩니다.\n지워지는 분은 없습니다.`, '합치기')) return {msg:''};
+      }
+      ST = {code}; try{ localStorage.removeItem(BASE); }catch(e){} put(); moved = false;
+      await sync({force:true, silent:true});
+      if(mine && norm(mine) !== code){ await wipe(mine, true); }
+      return {ok:true, got:DB.people.length};
+    }
+    const m0 = await meta((await keys(p0)).id);
+    if(m0 && m0.moved && !(ST && ST.code) && !(o && o.fresh)) return {wrong:true};
+    if(w.length < 6) return {msg:'새 비밀번호는 6자리 이상으로 정해 주세요'};
+    if(ST && ST.code) await sync({force:true, silent:true});
+    else if(m0 && m0.parts){ ST = {code:p0}; try{ localStorage.removeItem(BASE); }catch(e){} await sync({force:true, silent:true}); }     // 전에 번호만으로 보관하던 자료를 이어받는다
+    await rekey(code); moved = false;
+    return {ok:true, made:true, got:DB.people.length};
+  }
+  function openLogin(change){
+    const ph = phoneOf(ST && ST.code), set = !!(ST && ST.code), host = document.getElementById('modal');
+    host.innerHTML = `<div class="overlay"><div class="modal"><div class="mhead"><h2>${change ? '비밀번호 바꾸기' : set ? '비밀번호 정하기' : '내 자료 자동 보관'}</h2><button class="x" data-clx>×</button></div>
+      <div class="mbody"><p class="cl-p">${set ? '앞으로 이 비밀번호를 아는 사람만 내 고객 명단을 열 수 있습니다.' : '한 번만 넣으면 자료를 알아서 보관하고 불러옵니다.<br><b>전에 쓰시던 분</b>은 쓰던 번호를 넣으면 자료가 그대로 돌아옵니다.'}</p>
+        <form class="cl-form"><label>휴대폰 번호<input id="clPhone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="010-0000-0000" value="${E(fmtTel(ph))}"></label>
+        <label>${set ? '새 비밀번호' : '비밀번호'} <small>6자리 이상 · 처음이면 새로 정하세요</small><input id="clPass" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="숫자와 글자를 섞으면 더 안전합니다"></label>
+        <div class="cl-err hide" id="clErr"></div>
+        <button type="submit" class="btn primary ct-big" id="clGo">${set ? '정하기' : '시작하기'}</button></form>
+        <p class="cl-p sm">비밀번호는 팀에서도 찾아 드릴 수 없습니다. 꼭 적어 두세요.</p></div></div></div>`;
+    const q = s => host.querySelector(s), err = h => { const e = q('#clErr'); e.innerHTML = h || ''; e.classList.toggle('hide', !h); };
+    q('[data-clx]').onclick = closeModal;
+    const run = async o => {
+      const phone = q('#clPhone').value, pass = q('#clPass').value, go = q('#clGo'), t = go.textContent;
+      err(''); go.disabled = true; go.textContent = '확인하는 중…'; let r;
+      try{ r = await enter(phone, pass, o); }catch(e){ r = {msg:net(e)}; }
+      if(!go.isConnected && !r.ok) return;
+      go.disabled = false; go.textContent = t;
+      if(r.ok){ closeModal(); if(typeof render === 'function') render(); finish(r, phone, pass); return; }
+      if(r.wrong){ err('비밀번호가 맞지 않습니다. 다시 적어 주세요.<button type="button" class="btn sm" data-clforgot>비밀번호를 잊었어요</button>');
+        q('[data-clforgot]').onclick = async () => {
+          if(await askConfirm('자료가 보이는 다른 기기(사파리·홈 화면 앱·예전 휴대폰)가 있으면\n거기서 데이터 → 비밀번호 보기로 확인하세요.\n\n그런 곳이 없으면 방금 적은 비밀번호로 새로 시작할 수 있습니다. 전에 보관한 자료는 열 수 없습니다.', '새로 시작하기')) run({fresh:true}); };
+        return; }
+      err(E(r.msg));
+    };
+    q('form').onsubmit = e => { e.preventDefault(); run(); };
+    q(ph ? '#clPass' : '#clPhone').focus();
+  }
+  function finish(r, phone, pass){
+    const txt = `섬김성장노트\n휴대폰 번호: ${fmtTel(normPhone(phone))}\n비밀번호: ${pass.trim()}`;
+    document.getElementById('modal').innerHTML = `<div class="overlay"><div class="modal"><div class="mhead"><h2>자동 보관이 켜졌습니다</h2></div><div class="mbody">
+      <p class="cl-p">${r.got ? `고객 <b>${r.got}명</b>이 안전하게 보관되어 있습니다.` : '고객을 넣으면 바로 보관됩니다.'}<br>이제 따로 백업하지 않으셔도 됩니다. 다른 기기에서도 같은 번호와 비밀번호를 넣으면 같은 자료가 보입니다.</p>
+      <button type="button" class="btn primary ct-big" data-clok>확인</button><button type="button" class="btn ct-big" data-clcopy style="margin-top:8px">번호와 비밀번호 복사하기</button>
+      <p class="cl-p sm">복사한 뒤 카톡 "나에게 보내기"에 붙여 두면 잊지 않습니다.</p></div></div></div>`;
+    document.querySelector('[data-clok]').onclick = closeModal;
+    document.querySelector('[data-clcopy]').onclick = async () => { try{ await navigator.clipboard.writeText(txt); say('복사했습니다'); }catch(e){ prompt('길게 눌러 복사하세요', txt); } };
+  }
+
+  /* ---------- 지난 자료 ---------- */
+  async function openPast(){
+    const host = document.getElementById('modal'); say('불러오는 중…'); const list = [];
+    try{ await ready(); for(const s of SLOTS){ const {id} = await keys(ST.code + '#' + s), m = await meta(id); if(m && m.parts) list.push({s, n:m.n, cn:m.cn || 0, at:m.updated.toDate()}); } }
+    catch(e){ say(net(e)); return; }
+    list.sort((a, b) => b.at - a.at);
+    host.innerHTML = `<div class="overlay" data-close><div class="modal"><div class="mhead"><h2>지난 자료로 되돌리기</h2><button class="x" data-close>×</button></div><div class="mbody">
+      <p class="cl-p">${list.length ? '되돌릴 날을 누르세요. 지금 자료도 한 벌 따로 남겨 둡니다.' : '아직 지난 자료가 없습니다. 내일부터 하루에 한 벌씩 쌓입니다.'}</p>
+      ${list.map((x, i) => `<button type="button" class="btn cl-past" data-i="${i}"><b>${x.s === 'u' ? '되돌리기 직전' : `${x.at.getMonth() + 1}월 ${x.at.getDate()}일`}</b><span>고객 ${x.n}명 · 연락처 ${x.cn}명</span></button>`).join('')}</div></div></div>`;
+    host.querySelectorAll('[data-i]').forEach(b => b.onclick = async () => {
+      const x = list[+b.dataset.i]; if(!await askConfirm(`고객 ${x.n}명 자료로 되돌릴까요?\n지금 자료(${DB.people.length}명)는 "되돌리기 직전"으로 남습니다.`, '되돌리기')) return;
+      try{ const {d} = await fetchBackup(ST.code + '#' + x.s); if(DB.people.length) await slot('u'); setDB(d); closeModal(); await sync({force:true, push:true, silent:true}); say(`${d.people.length}명 자료로 되돌렸습니다`); }
+      catch(e){ say(net(e)); }
+    });
   }
 
   /* ---------- 화면 ---------- */
   const fmtWhen = iso => { if(!iso) return '아직 없음'; const d = new Date(iso); return `${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`; };
-  function section(){
-    const on = !!(ST && ST.code);
-    if(on) return `<div class="section-title" style="margin-top:0">☁️ 서버 자동 백업</div>
-    <div class="card cb-card" id="cbCard">
-      ${ST.code.includes('|') ? `<div class="cb-st">✅ <b>켜짐</b> · 휴대폰 <b>${pretty(ST.code)}</b><br>마지막 백업 <b>${fmtWhen(ST.last)}</b>${ST.n != null ? ` · ${ST.n}명` : ''}${lastErr ? `<div class="cb-err">⚠️ 마지막 시도 실패: ${lastErr}</div>` : ''}</div>
-      <div class="hint">저장할 때마다 자동으로 올라갑니다. 휴대폰을 바꾸거나 자료가 지워지면 새 앱에서 <b>같은 휴대폰 번호${ST.code.split('|')[1] ? '와 비밀 단어' : ''}</b>를 넣고 <b>자동 백업 켜기</b>를 누르면 그대로 돌아옵니다. 비밀번호는 따로 없습니다.</div>`
-      : `<div class="cb-st">✅ <b>켜짐</b> · 옛 방식 복구 번호 <b>${pretty(ST.code)}</b><br>마지막 백업 <b>${fmtWhen(ST.last)}</b>${ST.n != null ? ` · ${ST.n}명` : ''}</div>
-      <div class="cb-mig"><b>휴대폰 번호 방식으로 바꾸세요.</b> 그러면 새 앱에서 번호만 넣어도 되살아납니다.
-        <div class="cb-form" style="margin:8px 0"><label><span>내 휴대폰 번호</span><input type="tel" id="cbMigPhone" placeholder="010-0000-0000" inputmode="numeric" autocomplete="tel"></label></div>
-        <button type="button" class="btn sm primary" data-cbmig>휴대폰 번호로 바꾸기</button></div>`}
-      <div class="gx-btns" style="margin-top:8px"><button type="button" class="btn sm primary" data-cbnow>지금 백업</button><button type="button" class="btn sm ghost" data-cboff>끄기</button></div>
-    </div>`;
-    return `<div class="section-title" style="margin-top:0">☁️ 서버 자동 백업</div>
-    <div class="card cb-card" id="cbCard">
-      <div class="hint" style="margin-bottom:8px">휴대폰 번호를 넣고 켜 두면 저장할 때마다 자료가 <b>암호화되어 팀 서버</b>에 올라갑니다. 자료가 지워지거나 휴대폰을 바꿔도 <b>같은 번호로 다시 켜면 그대로 돌아옵니다.</b></div>
-      <div class="cb-form">
-        <label><span>내 휴대폰 번호</span><input type="tel" id="cbPhone" placeholder="010-0000-0000" autocomplete="tel" inputmode="numeric"></label>
-        <label id="cbWordRow" class="hide"><span>비밀 단어 <small>(예: GO2030 · 내 번호를 아는 사람도 못 보게)</small></span><input type="text" id="cbWord" placeholder="정했던 단어가 있으면 그대로" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
-      </div>
-      <button type="button" class="btn primary" data-cbon>☁️ 자동 백업 켜기</button>
-      <button type="button" class="btn sm ghost" data-cbword style="margin-left:6px">비밀 단어도 쓰기</button>
-      <div class="hint" style="margin-top:8px">전에 8글자 복구 번호(AB12-CD34)로 켰던 분은 "비밀 단어도 쓰기"를 누르고 단어 칸에 그 번호를, 휴대폰 칸은 비워 두세요.</div>
-    </div>`;
+  /* 홈 맨 위 한 줄 — 할 일이 있을 때만 나온다 */
+  function bar(){
+    const line = (t, b, k) => `<button type="button" class="ct-dupbar" data-cloud="${k}"><span>${t}</span><b>${b}</b></button>`;
+    if(moved) return line('비밀번호가 바뀌었습니다. 새 비밀번호를 넣어 주세요', '넣기', 'login');
+    if(!ST || !ST.code) return DB.people.length ? line('자료가 이 기기에만 있습니다. 번호와 비밀번호를 넣어 두면 <b>자동으로 보관</b>됩니다', '시작하기', 'login') : line('전화번호와 비밀번호를 넣으면 <b>쓰던 자료를 불러오고</b> 자동으로 보관합니다', '시작하기', 'login');
+    if(ST.hold) return line(ST.hold.kind === 'push' ? `서버에는 고객 <b>${ST.hold.n}명</b>이 보관되어 있고, 이 기기에는 <b>${DB.people.length}명</b>이 있습니다` : `다른 기기에서 고객이 <b>${ST.hold.n}명</b>으로 줄었습니다. 이 기기에는 <b>${DB.people.length}명</b>이 있습니다`, '고르기', 'hold');
+    if(!hasPass()) return line('이제 <b>비밀번호</b>를 정해 주세요. 지금은 번호만 알면 자료를 열 수 있습니다', '정하기', 'login');
+    return '';
   }
-  function showCode(code, fresh){
-    document.getElementById('modal').innerHTML = `<div class="overlay" data-close><div class="modal"><div class="mhead"><h2>☁️ 복구 번호</h2><button class="x" data-close>×</button></div>
-      <div class="mbody" style="text-align:center">
-        <div class="cb-big">${pretty(code)}</div>
-        <p style="font-size:15px;line-height:1.6;margin:10px 0 14px">${fresh ? '자동 백업이 켜졌습니다. ' : ''}<b>내 휴대폰 번호</b>${code.split('|')[1] ? '와 이 <b>비밀 단어</b>' : ''}만 있으면 어느 휴대폰에서든 자료를 그대로 되살립니다.${code.split('|')[1] ? '<br>단어를 잊지 않게 <b>카톡 "나에게 보내기"</b>에 적어 두세요.' : ''}</p>
-        <button type="button" class="btn primary" data-cbcopy2>📋 번호 복사</button>
-      </div><div class="mfoot"><button class="btn" data-close>닫기</button></div></div></div>`;
-    document.querySelector('[data-cbcopy2]').onclick = () => copyCode(code);
-  }
-  async function copyCode(code){
-    const t = code.includes('|') ? `섬김성장노트 되살리기: 휴대폰 ${code.split('|')[0]}${code.split('|')[1] ? ' · 비밀 단어 ' + code.split('|')[1] : ' (비밀 단어 없음)'}\n(데이터 → 되살리기)` : `섬김성장노트 복구 번호: ${pretty(code)}\n(데이터 → 되살리기, 단어 칸에 입력)`;
-    try{ await navigator.clipboard.writeText(t); say('복사했습니다. 카톡 나에게 보내기에 붙여 두세요'); }
-    catch(e){ prompt('아래 번호를 길게 눌러 복사하세요', pretty(code)); }
-  }
-  function askChoice(msg, opts){
-    return new Promise(res => {
-      const m = document.getElementById('modal');
-      m.innerHTML = `<div class="overlay"><div class="modal"><div class="mhead"><h2>어느 자료를 쓸까요?</h2></div>
-        <div class="mbody"><p style="white-space:pre-line;font-size:15px;line-height:1.6">${msg}</p>
-        <div class="gx-btns" style="flex-direction:column;gap:8px">${opts.map(([k,l]) => `<button type="button" class="btn ${k === 'server' ? 'primary' : ''}" data-ch="${k}">${l}</button>`).join('')}<button type="button" class="btn ghost" data-ch="">취소</button></div></div></div></div>`;
-      m.querySelectorAll('[data-ch]').forEach(b => b.onclick = () => { const v = b.dataset.ch; if(typeof openData === 'function'){ openData(); } res(v || null); });
+  function openHold(){
+    const h = ST && ST.hold; if(!h) return; const host = document.getElementById('modal');
+    host.innerHTML = `<div class="overlay" data-close><div class="modal"><div class="mhead"><h2>어느 자료를 쓸까요?</h2><button class="x" data-close>×</button></div><div class="mbody">
+      <p class="cl-p">고객 수가 많이 달라서 자동으로 바꾸지 않았습니다.</p>
+      <button type="button" class="btn primary ct-big" data-h="server">보관된 ${h.n}명 쓰기</button><button type="button" class="btn ct-big" data-h="local" style="margin-top:8px">이 기기의 ${DB.people.length}명 쓰기</button></div></div></div>`;
+    host.querySelectorAll('[data-h]').forEach(b => b.onclick = async () => {
+      closeModal(); say('맞추는 중…');
+      try{
+        const {d, meta:m} = await fetchBackup(ST.code);
+        if(b.dataset.h === 'server'){ if(DB.people.length) await slot('u'); setDB(d); writeBase(finger(d)); mark({base:verOf(m), synced:'', hold:null}); await sync({force:true, silent:true}); }
+        else { const {key} = await keys(ST.code + '#u'), keep = DB; DB = d; let P; try{ const pr = payload(key); DB = keep; P = await pr; }finally{ DB = keep; } await slot('u', P); writeBase(finger(d)); mark({base:verOf(m), hold:null}); await sync({force:true, push:true, silent:true}); }
+        if(typeof render === 'function') render(); say(`고객 ${DB.people.length}명으로 맞췄습니다`);
+      }catch(e){ say(net(e)); }
     });
+  }
+  function section(){
+    const t = `<div class="section-title" style="margin-top:0">☁️ 내 자료 자동 보관</div>`;
+    if(!hasPass()) return `${t}<div class="card cb-card"><div class="cb-st">${ST && ST.code ? '번호만으로 보관하고 있습니다. <b>비밀번호</b>를 정해 주세요.' : '전화번호와 비밀번호를 한 번만 넣으면 <b>자동으로 보관하고 불러옵니다.</b>'}</div>
+      <button type="button" class="btn primary ct-big" data-cloud="login">${ST && ST.code ? '비밀번호 정하기' : '시작하기'}</button></div>`;
+    return `${t}<div class="card cb-card"><div class="cb-st">✅ <b>자동으로 보관하고 있습니다</b><br>${E(fmtTel(phoneOf(ST.code)))} · 고객 ${ST.n == null ? DB.people.length : ST.n}명<br>마지막 보관 ${fmtWhen(ST.last)}${lastErr ? `<div class="cb-err">아직 보관하지 못한 내용이 있습니다 — ${E(lastErr)}. 자동으로 다시 합니다.</div>` : ''}</div>
+      ${bar()}<div class="gx-btns"><button type="button" class="btn sm" data-cloud="past">지난 자료로 되돌리기</button><button type="button" class="btn sm ghost" data-cloud="show">비밀번호 보기</button><button type="button" class="btn sm ghost" data-cloud="change">비밀번호 바꾸기</button></div></div>`;
   }
   function mount(){
-    const host = document.getElementById('cbHost'); if(!host) return;
-    host.innerHTML = section();
-    const on = (sel, fn) => { const el = host.querySelector(sel); if(el) el.onclick = fn; };
-    on('[data-cbword]', () => { const r = host.querySelector('#cbWordRow'); r.classList.toggle('hide'); if(!r.classList.contains('hide')) host.querySelector('#cbWord').focus(); });
-    on('[data-cbon]', async () => {
-      const f = fb();
-      if(!f || !f.FS){ say('팀 서버에 연결되지 않았습니다. 인터넷을 확인해 주세요'); return; }
-      const phone = host.querySelector('#cbPhone').value, word = host.querySelector('#cbWord').value;
-      let code;
-      if(!normPhone(phone) && normOld(word).length === 8) code = normOld(word);                 // 옛 8글자 번호
-      else {
-        const bad = validPair(phone, word); if(bad){ say(bad); return; }
-        if(!normWord(word) && typeof askConfirm === 'function'){
-          const ok = await askConfirm('비밀 단어 없이 휴대폰 번호만으로 켭니다.\n내 번호를 아는 사람이 이 앱에서 내 고객 명단을 되살릴 수 있습니다.\n그래도 번호만으로 할까요? (단어를 쓰려면 취소 → "비밀 단어도 쓰기")', '번호만으로');
-          if(!ok) return;
-        }
-        code = makeCode(phone, word);
-      }
-      say('서버 확인 중…');
-      let found = null;
-      try{ found = await fetchBackup(code).catch(e => { if(/저장된 자료가 없습니다/.test(e.message)) return null; throw e; }); }
-      catch(e){ say(e.message || '서버 확인에 실패했습니다'); return; }
-      if(found && !found.d.people.length && !(found.d.contacts || []).length) found = null;      // 빈 백업은 없는 것과 같다
-      if(found){
-        const {d, meta} = found;
-        const when = meta.updated && meta.updated.toDate ? fmtWhen(meta.updated.toDate().toISOString()) : '';
-        if(!DB.people.length){
-          applyBackup(d); ST = {code, last:new Date().toISOString(), n:d.people.length}; put();
-          if(typeof closeModal === 'function') closeModal();
-          say(`서버에 있던 ${d.people.length}명을 되살렸습니다 · 자동 백업이 이어집니다`);
-          return;
-        }
-        const choice = await askChoice(`이 번호로 올려 둔 자료가 서버에 있습니다 (${d.people.length}명 · ${when}).\n지금 앱에도 ${DB.people.length}명이 있습니다. 어느 쪽을 쓸까요?`,
-          [['server', `서버 자료로 되살리기 (${d.people.length}명)`], ['local', `지금 앱 자료로 이어서 백업 (${DB.people.length}명)`]]);
-        if(!choice) return;
-        if(choice === 'server'){
-          applyBackup(d); ST = {code, last:new Date().toISOString(), n:d.people.length}; put();
-          if(typeof closeModal === 'function') closeModal();
-          say(`서버 자료 ${d.people.length}명을 되살렸습니다 · 자동 백업이 이어집니다`); return;
-        }
-      }
-      ST = {code, last:null, n:null}; put();
-      if(!DB.people.length && !(DB.contacts || []).length){ lastErr = ''; say('자동 백업을 켰습니다. 고객을 넣으면 자동으로 올라갑니다'); mount(); return; }
-      const ok = await upload('on');
-      say(ok ? `자동 백업을 켰습니다 (${DB.people.length}명 올림)` : '백업을 올리지 못했습니다 — ' + lastErr);
-      mount();
-    });
-    on('[data-cbmig]', async () => {
-      const phone = host.querySelector('#cbMigPhone').value;
-      const bad = validPair(phone, ''); if(bad){ say(bad); return; }
-      const code = makeCode(phone, '');
-      say('바꾸는 중…');
-      try{
-        const {id} = await keys(code);
-        const f = fb(); const m = await f.FS.collection('backups').doc(id).get();
-        if(m.exists){ const yes = typeof askConfirm === 'function' ? await askConfirm(`이 번호로 올려 둔 자료(${m.data().n}명)가 이미 있습니다.\n지금 앱 자료(${DB.people.length}명)로 덮어쓸까요?`, '덮어쓰기') : true; if(!yes) return; }
-      }catch(e){ say('서버 확인 실패 — ' + (e.message || '')); return; }
-      ST = {code, last:null, n:null}; put();
-      const ok = await upload('mig');
-      say(ok ? '휴대폰 번호 방식으로 바꿨습니다. 앞으로는 번호만 넣으면 됩니다' : '실패 — ' + lastErr);
-      mount();
-    });
-    on('[data-cbnow]', async () => { say('백업 중…'); const ok = await upload('now');
-      if(!ok && serverN && await askConfirm(`이 앱은 비어 있고, 서버에는 ${serverN}명 자료가 있습니다.\n서버 자료로 되살릴까요?`, '되살리기')){
-        try{ const {d} = await fetchBackup(ST.code); applyBackup(d); lastErr = ''; if(typeof closeModal === 'function') closeModal(); say(`${d.people.length}명을 되살렸습니다`); }catch(e){ say(e.message || '되살리지 못했습니다'); }
-        return;
-      }
-      say(ok ? '백업했습니다' : lastErr); mount(); });
-    on('[data-cboff]', async () => {
-      const yes = typeof askConfirm === 'function' ? await askConfirm('서버 자동 백업을 끌까요?\n서버에 올라간 자료는 그대로 남고, 앞으로 올리지만 않습니다.', '끄기') : confirm('끌까요?');
-      if(!yes) return; ST = null; try{ localStorage.removeItem(KEY); }catch(e){} mount();
-    });
+    const host = document.getElementById('cbHost'); if(!host) return; host.innerHTML = section();
+    if(host.dataset.fold) return; host.dataset.fold = '1';                                    // 손으로 하는 백업은 접어 둔다
+    const box = document.createElement('details'); box.className = 'cl-more'; box.innerHTML = '<summary>손으로 하는 백업 (안 하셔도 됩니다)</summary>';
+    let on = false; [...host.parentNode.children].slice([...host.parentNode.children].indexOf(host) + 1).forEach(el => { if(el.classList.contains('section-title')) on = /글로 백업|내보내기|불러오기/.test(el.textContent); if(on) box.appendChild(el); });
+    host.after(box);
   }
+  let painted = '';
+  function paint(){ mount(); const b = bar(); if(b !== painted && typeof VIEW !== 'undefined' && VIEW === 'dash' && calm() && typeof render === 'function'){ painted = b; render(); } painted = b; }
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('[data-cloud]'); if(!b) return; const k = b.dataset.cloud;
+    if(k === 'login') openLogin(); else if(k === 'change') openLogin(true); else if(k === 'hold') openHold(); else if(k === 'past') openPast();
+    else if(k === 'show' && ST) askConfirm(`휴대폰 번호: ${fmtTel(phoneOf(ST.code))}\n비밀번호: ${ST.code.split('|')[1]}\n\n영어는 크고 작은 글자를 가리지 않습니다.`, '확인');
+  });
   new MutationObserver(() => { const h = document.getElementById('cbHost'); if(h && !h.dataset.cb){ h.dataset.cb = '1'; mount(); } }).observe(document.body, {childList:true, subtree:true});
-  document.addEventListener('cloud:updated', () => { const h = document.getElementById('cbHost'); if(h) mount(); });
 
-  /* 저장할 때마다 자동 백업 (20초 뒤), 앱을 떠날 때 바로 */
+  /* 저장하면 곧 올리고, 앱을 열거나 돌아올 때 서버와 맞춘다 */
   if(typeof save === 'function'){
     const _s = save;
-    save = function(){ const r = _s.apply(this, arguments); schedule(); return r; };
+    save = function(){ const r = _s.apply(this, arguments); if(!quiet) schedule(); return r; };
   }
-  document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden' && T){ clearTimeout(T); T = null; upload('leave'); } });
-  setTimeout(() => { if(ST && ST.code && (!ST.last || Date.now() - new Date(ST.last) > 6*3600e3)) upload('open'); }, 6000);
+  document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden'){ if(T){ clearTimeout(T); T = null; sync(); } } else schedule(600); });
+  addEventListener('online', () => schedule(1000));
+  schedule(1500);
+  setTimeout(() => { if(typeof VIEW !== 'undefined' && VIEW === 'dash' && calm()){ painted = bar(); render(); } }, 0);
 
-  return {on:() => !!(ST && ST.code), code:() => ST && ST.code, upload, restore:fetchBackup, apply:applyBackup, pretty};
+  return {on:() => !!(ST && ST.code), bar, sync, enter, restore:fetchBackup, _t:{join, finger, state:() => ST}};
 })();
 
 </script>
