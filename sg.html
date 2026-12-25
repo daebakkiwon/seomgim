@@ -1452,7 +1452,6 @@ body.ct-on .toast,body.ct-on #toast{bottom:calc(92px + env(safe-area-inset-botto
     </div>
     <div class="teamrow" id="teamBar"></div>
     <nav class="tabs">
-      <button class="tab" data-view="contacts">📇 연락처고객</button>
       <button class="tab on" data-view="dash">🏠 홈</button>
       <button class="tab" data-view="list">고객 목록 <span class="cnt" id="cntList"></span></button>
       <button class="tab" data-view="acts">섬김활동 <span class="cnt" id="cntActs"></span></button>
@@ -1629,17 +1628,12 @@ window.CONTACTS = (() => {
     };
     label(); filter();
   }
-  /* 맨 앞 메뉴 — 리스트가 비어 있으면 누르는 순간 바로 연락처 가져오기가 열린다 (연락처 창은 손으로 눌렀을 때만 열 수 있다) */
-  document.addEventListener('DOMContentLoaded', () => {
-    const t = document.querySelector('.tab[data-view="contacts"]');
-    if(t) t.addEventListener('click', () => { if(!rows().length) bring(); });
-  });
   return {tile, chip, view, bind, merge, add, readVcf, count:() => rows().length};
 })();
 
 </script>
 <script>
-const APP_VER = '20261225-1128';   // 새 내용이 올라왔는지 알아보는 표시
+const APP_VER = '20261225-1129';   // 새 내용이 올라왔는지 알아보는 표시
 
 /* ============================================================
    섬김노트 — 데이터
