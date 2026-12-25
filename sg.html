@@ -1411,6 +1411,24 @@ select.sel{font-size:15px}
 .pst-img{display:block;width:100%;max-width:900px;margin:0 auto;cursor:zoom-in}
 .pst-img.big{width:200%;max-width:none;cursor:zoom-out}
 @media (max-width:420px){ .pst-grid{grid-template-columns:1fr 1fr;gap:10px} .pst-it b{font-size:13.5px} }
+/* 📇 연락처고객 */
+.ct-big{width:100%;min-height:52px;font-size:17px;font-weight:700}
+.ct-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:16px 0 10px}
+.ct-head h2{font-size:19px;margin:0}
+.ct-q{width:100%;min-height:48px;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:12px;padding:10px 14px;font-size:16px;outline:none}
+.ct-list{margin:10px 0 96px;border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden}
+.ct-row{display:flex;align-items:center;gap:12px;min-height:54px;padding:8px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+.ct-row.hide{display:none}
+.ct-row:last-child{border-bottom:0}
+.ct-row input{flex:0 0 24px;width:24px;height:24px;accent-color:var(--accent)}
+.ct-n{flex:1;min-width:0;font-size:16.5px;overflow-wrap:anywhere}
+.ct-n small{color:var(--muted);font-size:13px}
+.ct-p{flex:0 0 auto;color:var(--muted);font-size:14.5px;white-space:nowrap}
+.ct-bar{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line)}
+.ct-bar .btn{display:block;max-width:760px;margin:0 auto}
+.ct-bar .btn:disabled{opacity:.55}
+body.ct-on .fab{display:none}
+body.ct-on .toast,body.ct-on #toast{bottom:calc(92px + env(safe-area-inset-bottom))}
 
 .tabsep{flex:0 0 1px;align-self:center;height:18px;background:var(--line);margin:0 4px}
 </style>
@@ -1456,7 +1474,153 @@ select.sel{font-size:15px}
 <div id="toast"></div>
 
 <script>
-const APP_VER = '20261215-2114';   // 새 내용이 올라왔는지 알아보는 표시
+/* ============================================================
+   📇 연락처고객 — 휴대폰 연락처 전체를 고객리스트로 넣어 두고, 골라서 예상고객으로 옮긴다
+   · 자료는 DB.contacts 에 따로 둔다 (고객 DB.people 과 섞지 않아 홈·전화계획이 복잡해지지 않는다)
+   · 안드로이드(크롬): 연락처 창에서 '모두 선택' / 아이폰: 연락처 앱에서 내보낸 파일(.vcf)
+   ============================================================ */
+window.CONTACTS = (() => {
+  const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const tel = v => String(v || '').replace(/[^\d+]/g, '').replace(/^(\+|00)?82(?=\d{8,})0?/, '0').replace(/\D/g, '');
+  const keyOf = c => tel(c.phone) || ('이름:' + String(c.name || '').trim());
+  const store = () => { if(!Array.isArray(DB.contacts)) DB.contacts = []; return DB.contacts; };
+  const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const picked = new Set(); let q = '';
+
+  /* 이미 고객으로 등록된 번호는 리스트에서 뺀다 */
+  function rows(){
+    const have = new Set(DB.people.map(p => tel(p.phone)).filter(Boolean));
+    return (DB.contacts || []).filter(c => !have.has(tel(c.phone)));
+  }
+  /* 여러 연락처 중 휴대폰 번호(01로 시작)를 먼저 고른다 */
+  const bestTel = list => { const a = (list || []).map(tel).filter(Boolean); return a.find(x => /^01/.test(x)) || a[0] || ''; };
+
+  function add(list){
+    const all = store(), seen = new Set(all.map(keyOf)); let n = 0;
+    const have = new Set(DB.people.map(p => tel(p.phone)).filter(Boolean));
+    list.forEach(c => {
+      const name = String(c.name || '').trim(), phone = tel(c.phone);
+      if(!name && !phone) return;
+      const k = keyOf({name, phone}); if(seen.has(k) || have.has(phone)) return;
+      seen.add(k); all.push({id:uid(), name:name || '(이름 없음)', phone:/^1\d{7}$/.test(phone) ? phone.slice(0, 4) + '-' + phone.slice(4) : phone ? fmtPhone(phone) : '', address:String(c.address || '').slice(0, 120)}); n++;
+    });
+    return n;
+  }
+  /* 되살리기 때 — 두 리스트를 합친다 */
+  function merge(a, b){
+    const out = [], seen = new Set();
+    [...(a || []), ...(b || [])].forEach(c => { const k = keyOf(c); if(!seen.has(k)){ seen.add(k); out.push(c); } });
+    return out;
+  }
+
+  /* 연락처 파일(.vcf) 읽기 — 아이폰 item1.TEL, 옛 안드로이드 QUOTED-PRINTABLE 도 읽는다 */
+  function readVcf(text){
+    const qp = v => { try{ return decodeURIComponent(v.replace(/%/g, '%25').replace(/=([0-9A-F]{2})/gi, '%$1')); }catch(e){ return v; } };
+    const un = v => v.replace(/\\n/gi, ' ').replace(/\\([,;:\\])/g, '$1').trim();
+    const lines = String(text || '').replace(/\r\n?/g, '\n').replace(/=\n(?==[0-9A-F]{2})/gi, '').replace(/\n[ \t]/g, '').split('\n');
+    const out = []; let c = null;
+    for(const line of lines){
+      if(/^BEGIN:VCARD/i.test(line)){ c = {fn:'', n:'', org:'', tels:[], address:''}; continue; }
+      if(!c) continue;
+      if(/^END:VCARD/i.test(line)){ out.push({name:c.n && /[가-힣]/.test(c.n) ? c.n : (c.fn || c.n || c.org), phone:bestTel(c.tels), address:c.address}); c = null; continue; }
+      const i = line.indexOf(':'); if(i < 0) continue;
+      const head = line.slice(0, i).toUpperCase().replace(/^ITEM\d+\./, ''), key = head.split(';')[0];
+      let v = line.slice(i + 1); if(/QUOTED-PRINTABLE/.test(head)) v = qp(v);
+      const part = () => v.split(/(?<!\\);/).map(un);
+      if(key === 'FN') c.fn = un(v);
+      else if(key === 'N'){ const p = part(), ko = /[가-힣]/.test((p[0] || '') + (p[1] || '')); c.n = ko ? [(p[0] || '') + (p[1] || ''), p[4]].filter(Boolean).join(' ') : ''; }
+      else if(key === 'ORG') c.org = part().filter(Boolean).join(' ');
+      else if(key === 'TEL') c.tels.push(v.replace(/^tel:/i, ''));
+      else if(key === 'ADR' && !c.address){ const p = part(); c.address = [p[4], p[3], p[2]].filter(Boolean).join(' '); }
+    }
+    return out;
+  }
+
+  function done(list){
+    if(!list.length){ toast('연락처를 읽지 못했습니다'); return; }
+    const n = add(list);
+    if(n) save();
+    if(typeof closeModal === 'function') closeModal();
+    VIEW = 'contacts'; render();
+    toast(n ? `연락처고객 ${n}명을 넣었습니다` : '새로 넣을 분이 없습니다 (모두 이미 있습니다)');
+  }
+
+  async function bring(){
+    const inapp = window.INAPP && INAPP.name;
+    if(inapp && !isIOS){ toast(inapp + ' 안에서는 연락처를 열 수 없습니다. 위쪽 "크롬으로 열기"를 눌러 주세요'); if(INAPP.banner) INAPP.banner(); return; }
+    if(navigator.contacts && navigator.contacts.select){
+      let list = null;
+      try{ list = await navigator.contacts.select(['name', 'tel'], {multiple:true}); }
+      catch(e){
+        if(e && e.name === 'InvalidStateError'){ toast('연락처 창이 이미 열려 있습니다'); return; }
+        guide(); return;
+      }
+      if(!list || !list.length){ toast('연락처를 고르지 않았습니다'); return; }
+      done(list.map(c => ({name:(c.name && c.name[0]) || '', phone:bestTel(c.tel)})));
+      return;
+    }
+    guide();
+  }
+  function guide(){
+    const steps = isIOS
+      ? ['아이폰 <b>연락처</b> 앱을 엽니다.', '왼쪽 위 <b>목록</b>을 누릅니다.', '<b>모든 연락처</b>를 <b>꾹 누르고</b> <b>내보내기</b>를 누릅니다.', '<b>파일에 저장</b>을 누르고 저장합니다.', '여기로 돌아와 아래 단추를 누르고 저장한 파일을 고릅니다.']
+      : ['휴대폰 <b>연락처</b> 앱을 엽니다.', '메뉴에서 <b>연락처 관리</b> → <b>내보내기</b>를 눌러 파일로 저장합니다.', '여기로 돌아와 아래 단추를 누르고 저장한 파일을 고릅니다.'];
+    document.getElementById('modal').innerHTML = `<div class="overlay" data-close><div class="modal"><div class="mhead"><h2>📇 연락처 전체 가져오기</h2><button class="x" data-close>×</button></div>
+      <div class="mbody inst-body"><p>처음 한 번만 하면 됩니다.</p>
+        <ol class="inst-steps">${steps.map(s => `<li>${s}</li>`).join('')}</ol>
+        <button type="button" class="btn primary ct-big" data-ctfile>저장한 파일 고르기</button>
+        <input type="file" id="ctVcf" accept=".vcf,text/vcard,text/x-vcard" class="hide"></div></div></div>`;
+    const f = document.getElementById('ctVcf');
+    document.querySelector('[data-ctfile]').onclick = () => f.click();
+    f.onchange = async () => { if(!f.files[0]) return; try{ done(readVcf(await f.files[0].text())); }catch(e){ toast('파일을 읽지 못했습니다'); } };
+  }
+
+  function tile(){
+    return `<button class="pstage" data-ctgo title="휴대폰 연락처에서 가져온 고객리스트">
+      <span class="bar" style="background:var(--s6)"></span><div class="nm">연락처고객</div><div class="n">${rows().length}<small>명</small></div></button>`;
+  }
+  function view(){
+    const list = rows().map(c => ({c, s:window.splitContactName ? splitContactName(c.name) : {name:c.name, rest:''}}))
+      .sort((a, b) => a.s.name.localeCompare(b.s.name, 'ko'));
+    const ids = new Set(list.map(x => x.c.id)); [...picked].forEach(id => { if(!ids.has(id)) picked.delete(id); });
+    if(!list.length) return `<div class="card empty"><div class="big">📇</div><h3>연락처고객이 없습니다</h3>
+      <p>휴대폰 연락처 전체를 가져온 뒤,<br>예상고객으로 넣을 분만 고르시면 됩니다.</p>
+      <button type="button" class="btn primary ct-big" data-ctbring>📇 연락처 전체 가져오기</button></div>`;
+    return `<div class="ct-head"><h2>연락처고객 <b>${list.length}명</b></h2><button type="button" class="btn sm ghost" data-ctbring>연락처 다시 가져오기</button></div>
+      <input id="ctQ" class="ct-q" type="search" placeholder="이름이나 번호로 찾기" value="${E(q)}" autocomplete="off">
+      <div class="ct-list">${list.map(({c, s}) => `<label class="ct-row" data-k="${E((c.name + ' ' + c.phone + ' ' + tel(c.phone)).toLowerCase())}">
+        <input type="checkbox" value="${E(c.id)}" ${picked.has(c.id) ? 'checked' : ''}><span class="ct-n"><b>${E(s.name)}</b>${s.rest ? ` <small>${E(s.rest)}</small>` : ''}</span><span class="ct-p">${E(c.phone)}</span></label>`).join('')}</div>
+      <div class="ct-bar"><button type="button" class="btn primary ct-big" data-ctadd></button></div>`;
+  }
+  function bind(){
+    document.body.classList.toggle('ct-on', VIEW === 'contacts');
+    const v = document.getElementById('view');
+    v.querySelectorAll('[data-ctgo]').forEach(b => b.onclick = () => { VIEW = 'contacts'; render(); scrollTo(0, 0); });
+    v.querySelectorAll('[data-ctbring]').forEach(b => b.onclick = bring);
+    const btn = v.querySelector('[data-ctadd]'); if(!btn) return;
+    const label = () => { btn.disabled = !picked.size; btn.textContent = picked.size ? `선택한 ${picked.size}명 예상고객에 넣기` : '예상고객에 넣을 분을 고르세요'; };
+    const filter = () => { const k = q.trim().toLowerCase(); v.querySelectorAll('.ct-row').forEach(r => r.classList.toggle('hide', !!k && !r.dataset.k.includes(k))); };
+    v.querySelector('.ct-list').onchange = e => { const c = e.target; if(c.checked) picked.add(c.value); else picked.delete(c.value); label(); };
+    const qi = v.querySelector('#ctQ'); qi.oninput = () => { q = qi.value; filter(); };
+    btn.onclick = () => {
+      const go = rows().filter(c => picked.has(c.id)); if(!go.length) return;
+      go.forEach(c => {
+        const s = window.splitContactName ? splitContactName(c.name) : {name:c.name, rest:''};
+        const rec = {id:uid(), createdAt:new Date().toISOString(), logs:[], name:s.name || c.name, phone:c.phone, stage:'prospect', team:'',
+          memberNo:'', address:c.address || '', source:'', tags:[], needs:'', route:'', family:'', network:'', memo:s.rest || '', nextAction:'', nextDate:''};
+        sysLog(rec, '연락처고객에서 예상고객으로'); DB.people.push(rec);
+      });
+      DB.contacts = store().filter(c => !picked.has(c.id)); picked.clear(); q = '';
+      save(); render(); toast(`${go.length}명을 예상고객에 넣었습니다`);
+    };
+    label(); filter();
+  }
+  return {tile, view, bind, merge, add, readVcf, count:() => rows().length};
+})();
+
+</script>
+<script>
+const APP_VER = '20261225-1111';   // 새 내용이 올라왔는지 알아보는 표시
 
 /* ============================================================
    섬김노트 — 데이터
@@ -1478,9 +1642,8 @@ const STORAGE_OK = (() => {
 })();
 
 const STAGES = [
-  { id:'prospect', name:'예상고객',   desc:'입력한 모든 분 · 아직 제품을 사기 전',                 c:'--s1', b:'--s1b' },
+  { id:'prospect', name:'예상고객',   desc:'연락처고객에서 고른 분 · 아직 제품을 사기 전',         c:'--s1', b:'--s1b' },
   { id:'consumer', name:'소비자',     desc:'제품을 한 번이라도 사신 분 · 계속 유지',              c:'--s2', b:'--s2b' },
-  { id:'active',   name:'이달소비자', desc:'이번 달에 제품을 사신 분',                             c:'--s6', b:'--s6b' },
   { id:'learner',  name:'학습소비자', desc:'자료제공 3회 · 미팅참석 2회 · 음원프로모션 1회 이상',   c:'--s3', b:'--s3b' },
   { id:'loyal',    name:'애용자',     desc:'재구매 누적 10회 · 두 달 연속 구매',                   c:'--s4', b:'--s4b' },
   { id:'partner',  name:'사업자',     desc:'미팅 10회 이상 · 매달 재구매 · 섬김성장노트 사용',      c:'--s5', b:'--s5b' },
@@ -1539,6 +1702,7 @@ let OPEN = null;   // 열려 있는 고객 id
 /* ---------- 저장 ---------- */
 // 예전 버전(가족·인맥이 표 형태)에서 저장한 자료를 메모장 글로 바꿔 이어받는다
 function migrate(d){
+  (d.people || []).forEach(p => { if(p.stage === 'active') p.stage = 'consumer'; if(p.stageAuto === 'active') p.stageAuto = 'consumer'; });
   if(!Array.isArray(d.groups) || !d.groups.length) d.groups = DEFAULT_GROUPS.slice();
   if(!Array.isArray(d.teams)) d.teams = [];
   // 예전 자료에 팀명이 적혀 있으면 목록으로 살려둔다
@@ -2056,7 +2220,8 @@ function render(){
     stamp();
     return;
   }
-  if(VIEW === 'dash')      v.innerHTML = viewDash();
+  if(VIEW === 'contacts') v.innerHTML = CONTACTS.view();
+  else if(VIEW === 'dash') v.innerHTML = viewDash();
   else if(VIEW === 'list') v.innerHTML = viewList();
   else if(VIEW === 'groups') v.innerHTML = viewGroups();
   else                     v.innerHTML = viewActs();
@@ -2075,6 +2240,7 @@ function render(){
       <p class="gx-note">아이폰 사파리는 7일 넘게 안 열면 자료를 지울 수 있습니다. 홈 화면 앱은 그렇지 않습니다. 옮긴 뒤 데이터 → 백업 글 복사를 카톡 나에게 보내기로 한 번 보관해 두세요.</p>
     </div><div class="mfoot"><button class="btn" data-close>닫기</button></div></div></div>`; };
   bindView();
+  CONTACTS.bind();
   stamp();
 }
 
@@ -2133,7 +2299,7 @@ function viewDash(){
         <button type="button" class="btn sm" id="lostHelp">자세히 보기</button>
       </div>
     </div>` : ''}
-    <div class="pipeline">${pipe}</div>
+    <div class="pipeline">${CONTACTS.tile()}${pipe}</div>
 
     <div class="section-title">이번 주 섬김활동</div>
     ${soonHtml}
@@ -3979,7 +4145,7 @@ function importJSON(file){
       const yes = await askConfirm(
         `백업 파일에 ${d.people.length}명이 들어 있습니다.\n지금 자료(${DB.people.length}명)를 이 내용으로 덮어쓸까요?`, '되살리기');
       if(!yes) return;
-      DB = { people: d.people, groups: d.groups, growth: d.growth || DB.growth, updatedAt: null };
+      DB = { people: d.people, groups: d.groups, teams: d.teams || [], contacts: CONTACTS.merge(d.contacts, DB.contacts), lastBackup: d.lastBackup || null, growth: d.growth || DB.growth, updatedAt: null };
       save(); closeModal(); render();
       toast(`${d.people.length}명을 불러왔습니다`);
     }catch(e){
@@ -4117,7 +4283,7 @@ function openData(){
         `백업 글에 ${d.people.length}명이 들어 있습니다.\n지금 자료(${DB.people.length}명)를 이 내용으로 덮어쓸까요?`, '되살리기');
       if(!yes) return;
       migrate(d);
-      DB = { people:d.people, groups:d.groups || DEFAULT_GROUPS.slice(), teams:d.teams || [], lastBackup:d.lastBackup || null, growth:d.growth || DB.growth, updatedAt:null };
+      DB = { people:d.people, groups:d.groups || DEFAULT_GROUPS.slice(), teams:d.teams || [], contacts:CONTACTS.merge(d.contacts, DB.contacts), lastBackup:d.lastBackup || null, growth:d.growth || DB.growth, updatedAt:null };
       LOAD_BROKEN = null;
       save(); closeModal(); render();
       toast(`${DB.people.length}명을 되살렸습니다`);
@@ -4343,10 +4509,10 @@ const LEARN = {'자료제공':3, '미팅참석':2, '음원프로모션':1};
 const ymOf = d => { const x = new Date(d); return x.getFullYear()*12 + x.getMonth(); };
 
 const CRITERIA = [
-  {id:'prospect', name:'예상고객',  rule:'입력한 모든 분. 아직 제품을 사지 않은 예상고객입니다.', keep:''},
+  {id:'contact',  name:'연락처고객', rule:'휴대폰 연락처에서 가져온 고객리스트. 여기서 골라 예상고객에 넣습니다.', keep:'', c:'--s6', b:'--s6b'},
+  {id:'prospect', name:'예상고객',  rule:'연락처고객에서 고르거나 직접 등록한 분. 아직 제품을 사지 않았습니다.', keep:''},
   {id:'consumer', name:'소비자',    rule:'제품첫구매 또는 제품재구매 기록이 한 번이라도 있는 분.', keep:'한 번 소비자는 계속 소비자로 남습니다.'},
-  {id:'active',   name:'이달소비자', rule:'소비자 중 이번 달에 제품을 산 분.', keep:'이번 달 구매가 없으면 소비자로 내려갑니다.'},
-  {id:'learner',  name:'학습소비자', rule:'이달소비자 중 누적 자료제공 3회 · 미팅참석 2회 · 음원프로모션 1회 이상인 분.', keep:'두 달 연속 구매도 없고 자료제공·미팅참석·음원프로모션도 없으면 내려갑니다.'},
+  {id:'learner',  name:'학습소비자', rule:'소비자 중 누적 자료제공 3회 · 미팅참석 2회 · 음원프로모션 1회 이상인 분.', keep:'두 달 연속 구매도 없고 자료제공·미팅참석·음원프로모션도 없으면 내려갑니다.'},
   {id:'loyal',    name:'애용자',    rule:'학습소비자 중 누적 제품재구매 10회 이상이고 두 달 연속 산 분.', keep:'두 달 연속 구매가 끊기면 내려갑니다.'},
   {id:'partner',  name:'사업자',    rule:'미팅참석 누적 10회 이상, 매달 제품재구매, 섬김성장노트를 쓰는 분 (고객 정보 수정에서 체크).', keep:'매달 구매가 끊기면 내려갑니다.'}
 ];
@@ -4373,7 +4539,6 @@ function calc(p, asOf){
   if(meet >= 10 && consec && p.noteUser) return 'partner';
   if(learnOK && rebuy >= 10 && consec) return 'loyal';
   if(learnOK && recent) return 'learner';
-  if(b0) return 'active';
   return 'consumer';
 }
 
@@ -4418,7 +4583,7 @@ function showCriteria(){
           섬김활동 기록(제품첫구매 · 제품재구매 · 자료제공 · 미팅참석 · 음원프로모션)을 보고
           <b style="color:var(--text)">자동으로 올리고 내립니다.</b> 고객 상세의 <b>↑ 성장 · ↓ 내리기</b> 버튼이나 수정 화면에서 직접 바꿀 수도 있고, 손으로 바꾼 단계는 기준이 달라질 때까지 그대로 둡니다.
         </div>
-        ${CRITERIA.map((c, i) => { const st = stageOf(c.id); return `
+        ${CRITERIA.map((c, i) => { const st = c.c ? c : stageOf(c.id); return `
         <div class="crit">
           <div class="crit-h"><span class="badge" style="background:var(${st.b});color:var(${st.c})">${i+1}. ${c.name}</span></div>
           <div class="crit-r">${c.rule}</div>
@@ -7077,14 +7242,21 @@ window.CLOUD = (() => {
   }
 
   const PART = 700000;                                      // 문서 1MB 제한 → 70만 자씩 나눠 저장
-  let T = null, busy = false, lastErr = '';
+  let T = null, busy = false, lastErr = '', serverN = 0;
   async function upload(reason){
     const f = fb(); if(!ST || !ST.code || !f || !f.FS || !f.ME || busy) return false;
     if(typeof DB === 'undefined' || !DB) return false;
     if(typeof LOAD_BROKEN !== 'undefined' && LOAD_BROKEN && !DB.people.length) return false;
-    busy = true;
+    const cN = (DB.contacts || []).length;
+    if(!DB.people.length && !cN && reason !== 'now') return false;              // 빈 앱은 올리지 않는다
+    busy = true; serverN = 0;
     try{
       const {key, id} = await keys(ST.code);
+      if(!DB.people.length){                                                    // 고객이 0명이면 서버의 좋은 백업을 절대 덮어쓰지 않는다
+        const m = await f.FS.collection('backups').doc(id).get();
+        if(m.exists && m.data().n > 0){ serverN = m.data().n; throw new Error(`서버에 ${serverN}명 자료가 있어 덮어쓰지 않았습니다`); }
+        if(!cN) throw new Error('아직 고객이 없어서 올리지 않았습니다');
+      }
       const json = JSON.stringify(DB);
       const e = await encrypt(key, json);
       const parts = []; for(let i = 0; i < e.data.length; i += PART) parts.push(e.data.slice(i, i + PART));
@@ -7123,7 +7295,7 @@ window.CLOUD = (() => {
   }
   function applyBackup(d){
     if(typeof migrate === 'function') migrate(d);
-    DB = { people:d.people, groups:d.groups || DEFAULT_GROUPS.slice(), teams:d.teams || [], lastBackup:d.lastBackup || null, growth:d.growth || (DB && DB.growth), updatedAt:null };
+    DB = { people:d.people, groups:d.groups || DEFAULT_GROUPS.slice(), teams:d.teams || [], contacts:CONTACTS.merge(d.contacts, DB && DB.contacts), lastBackup:d.lastBackup || null, growth:d.growth || (DB && DB.growth), updatedAt:null };
     if(typeof LOAD_BROKEN !== 'undefined') LOAD_BROKEN = null;
     save(); if(typeof render === 'function') render();
   }
@@ -7200,6 +7372,7 @@ window.CLOUD = (() => {
       let found = null;
       try{ found = await fetchBackup(code).catch(e => { if(/저장된 자료가 없습니다/.test(e.message)) return null; throw e; }); }
       catch(e){ say(e.message || '서버 확인에 실패했습니다'); return; }
+      if(found && !found.d.people.length && !(found.d.contacts || []).length) found = null;      // 빈 백업은 없는 것과 같다
       if(found){
         const {d, meta} = found;
         const when = meta.updated && meta.updated.toDate ? fmtWhen(meta.updated.toDate().toISOString()) : '';
@@ -7219,6 +7392,7 @@ window.CLOUD = (() => {
         }
       }
       ST = {code, last:null, n:null}; put();
+      if(!DB.people.length && !(DB.contacts || []).length){ lastErr = ''; say('자동 백업을 켰습니다. 고객을 넣으면 자동으로 올라갑니다'); mount(); return; }
       const ok = await upload('on');
       say(ok ? `자동 백업을 켰습니다 (${DB.people.length}명 올림)` : '백업을 올리지 못했습니다 — ' + lastErr);
       mount();
@@ -7238,7 +7412,12 @@ window.CLOUD = (() => {
       say(ok ? '휴대폰 번호 방식으로 바꿨습니다. 앞으로는 번호만 넣으면 됩니다' : '실패 — ' + lastErr);
       mount();
     });
-    on('[data-cbnow]', async () => { say('백업 중…'); const ok = await upload('now'); say(ok ? '백업했습니다' : '실패 — ' + lastErr); mount(); });
+    on('[data-cbnow]', async () => { say('백업 중…'); const ok = await upload('now');
+      if(!ok && serverN && await askConfirm(`이 앱은 비어 있고, 서버에는 ${serverN}명 자료가 있습니다.\n서버 자료로 되살릴까요?`, '되살리기')){
+        try{ const {d} = await fetchBackup(ST.code); applyBackup(d); lastErr = ''; if(typeof closeModal === 'function') closeModal(); say(`${d.people.length}명을 되살렸습니다`); }catch(e){ say(e.message || '되살리지 못했습니다'); }
+        return;
+      }
+      say(ok ? '백업했습니다' : lastErr); mount(); });
     on('[data-cboff]', async () => {
       const yes = typeof askConfirm === 'function' ? await askConfirm('서버 자동 백업을 끌까요?\n서버에 올라간 자료는 그대로 남고, 앞으로 올리지만 않습니다.', '끄기') : confirm('끌까요?');
       if(!yes) return; ST = null; try{ localStorage.removeItem(KEY); }catch(e){} mount();
