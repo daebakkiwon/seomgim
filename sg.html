@@ -1787,7 +1787,7 @@ window.CONTACTS = (() => {
 
 </script>
 <script>
-const APP_VER = '20261225-1543';   // 새 내용이 올라왔는지 알아보는 표시
+const APP_VER = '20261225-1544';   // 새 내용이 올라왔는지 알아보는 표시
 
 /* ============================================================
    섬김노트 — 데이터
@@ -2255,16 +2255,13 @@ function weekActs(){
 function teamBar(){
   const el = document.getElementById('teamBar');
   if(!el) return;
-  const legs = window.losLegs ? losLegs() : [];
   const ts = (DB.teams || []).filter(t => teamCount(t) > 0);
-  if(TEAM && TEAM.startsWith('los:') && !legs.some(l => 'los:' + l.id === TEAM)) TEAM = '';
-  if(TEAM && !TEAM.startsWith('los:') && !ts.includes(TEAM)) TEAM = '';
-  if(!legs.length && !ts.length){
-    el.innerHTML = '';                                            // 라인이 없으면 아무것도 안 보인다
+  if(TEAM && !ts.includes(TEAM)) TEAM = '';
+  if(!ts.length){
+    el.innerHTML = '';                                            // 라인은 LOS 메뉴에서 본다. 예전 팀분류를 쓰는 분에게만 보인다
   }else{
-    el.innerHTML = `<span class="tlabel">라인</span>`
+    el.innerHTML = `<span class="tlabel">팀</span>`
       + `<button class="tchip ${!TEAM ? 'on' : ''}" data-t="">전체 ${DB.people.length}</button>`
-      + legs.map(l => `<button class="tchip ${TEAM === 'los:' + l.id ? 'on' : ''}" data-t="los:${esc(l.id)}">${esc(l.name)} ${l.count}</button>`).join('')
       + ts.map(t => `<button class="tchip ${TEAM === t ? 'on' : ''}" data-t="${esc(t)}">${esc(t)} ${teamCount(t)}</button>`).join('');
   }
   el.querySelectorAll('[data-t]').forEach(b => b.onclick = () => setTeam(b.dataset.t));
@@ -2367,7 +2364,7 @@ function setTeamQuiet(t){
 }
 
 function render(){
-  if(VIEW === 'dash' && TEAM) setTeamQuiet('');
+  if(TEAM && (VIEW === 'dash' || TEAM.startsWith('los:'))) setTeamQuiet('');
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.view === VIEW));
   document.getElementById('cntList').textContent = people().length || '';
   // 뱃지 숫자 = 오늘까지 챙겨야 할 건수
