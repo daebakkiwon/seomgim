@@ -1787,7 +1787,7 @@ window.CONTACTS = (() => {
 
 </script>
 <script>
-const APP_VER = '20261225-1539';   // 새 내용이 올라왔는지 알아보는 표시
+const APP_VER = '20261225-1543';   // 새 내용이 올라왔는지 알아보는 표시
 
 /* ============================================================
    섬김노트 — 데이터
@@ -2260,7 +2260,7 @@ function teamBar(){
   if(TEAM && TEAM.startsWith('los:') && !legs.some(l => 'los:' + l.id === TEAM)) TEAM = '';
   if(TEAM && !TEAM.startsWith('los:') && !ts.includes(TEAM)) TEAM = '';
   if(!legs.length && !ts.length){
-    el.innerHTML = `<button class="tchip add" data-tlos>라인별로 보기 — 고객 수정에서 추천인을 채우면 라인이 생깁니다</button>`;
+    el.innerHTML = '';                                            // 라인이 없으면 아무것도 안 보인다
   }else{
     el.innerHTML = `<span class="tlabel">라인</span>`
       + `<button class="tchip ${!TEAM ? 'on' : ''}" data-t="">전체 ${DB.people.length}</button>`
@@ -2367,6 +2367,7 @@ function setTeamQuiet(t){
 }
 
 function render(){
+  if(VIEW === 'dash' && TEAM) setTeamQuiet('');
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.view === VIEW));
   document.getElementById('cntList').textContent = people().length || '';
   // 뱃지 숫자 = 오늘까지 챙겨야 할 건수
@@ -2380,7 +2381,7 @@ function render(){
   if(window.STAGE_AUTO && STAGE_AUTO.applyAll()) save();   // 기록에 따라 단계를 맞춘다
   const isG = !!(window.GROWTH && GROWTH.has(VIEW));
   const tb = document.getElementById('teamBar');
-  if(tb) tb.classList.toggle('hide', isG);          // 팀분류 줄은 섬김노트 화면에서만
+  if(tb) tb.classList.toggle('hide', isG || VIEW === 'dash' || VIEW === 'contacts' || !tb.innerHTML);          // 팀분류 줄은 섬김노트 화면에서만
   if(isG){
     v.innerHTML = GROWTH.html(VIEW);
     GROWTH.bind(VIEW, render);
