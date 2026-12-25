@@ -1443,6 +1443,10 @@ button.ct-row{width:100%;text-align:left;border-width:0 0 1px;background:none;co
 .ct-twin label{display:flex;align-items:center;gap:12px;min-height:48px;font-size:16.5px;cursor:pointer;overflow-wrap:anywhere}
 .ct-twin input{flex:0 0 24px;width:24px;height:24px;margin:0;accent-color:var(--accent)}
 .modal.ct-dup{overflow:visible}
+.ct-twin small{color:var(--muted);font-size:14px}
+.ct-twin .ct-apart{border-top:1px solid var(--line);color:var(--muted);font-size:15.5px}
+.ct-dupbar{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;margin:14px 0 12px;padding:10px 14px;border:1px solid var(--accent);border-radius:12px;background:var(--panel);color:var(--text);font:inherit;font-size:15.5px;line-height:1.45;text-align:left;cursor:pointer}
+.ct-dupbar>b{flex:0 0 auto;color:var(--accent)}
 .ct-ask{position:sticky;bottom:0;display:grid;gap:8px;margin-top:14px;padding:10px 0 12px;background:var(--panel)}
 .ct-ask .btn{justify-content:center;text-align:center}
 body.ct-on .fab{display:none}
@@ -1618,7 +1622,7 @@ window.CONTACTS = (() => {
     if(!list.length) return `<div class="card empty"><div class="big">📇</div><h3>연락처고객이 없습니다</h3>
       <p>휴대폰 연락처 전체를 가져온 뒤,<br>예상고객으로 넣을 분만 고르시면 됩니다.</p>
       <button type="button" class="btn primary ct-big" data-ctbring>📇 연락처 전체 가져오기</button></div>`;
-    return `<div class="ct-head"><h2>연락처고객 <b>${list.length}명</b></h2><button type="button" class="btn sm ghost" data-ctbring>연락처 다시 가져오기</button></div>
+    return `<div class="ct-head"><h2>연락처고객 <b>${list.length}명</b></h2><button type="button" class="btn sm ghost" data-ctbring>연락처 다시 가져오기</button></div>${dupBar()}
       <input id="ctQ" class="ct-q" type="search" placeholder="이름이나 번호로 찾기" value="${E(q)}" autocomplete="off">
       <div class="ct-cols"><span>이름 · 전화번호</span><span>예상고객</span></div>
       <div class="ct-list">${list.map(({c, s}) => { const p = who(c), k = E((c.name + ' ' + c.phone + ' ' + tel(c.phone)).toLowerCase());
@@ -1645,10 +1649,10 @@ window.CONTACTS = (() => {
       const keep = new Map(); groups.forEach((a, i) => { const r = document.querySelector(`input[name="ctw${i}"]:checked`); keep.set(tel(a[0].phone), r ? r.value : a[0].id); });
       closeModal(); put(go, keep);
     };
-    document.querySelector('[data-ctboth]').onclick = () => { closeModal(); put(go, new Map()); };
+    document.querySelector('[data-ctboth]').onclick = () => { closeModal(); put(go, new Map(), new Set(groups.map(a => tel(a[0].phone)))); };
   }
   /* 예상고객에 넣기. keep: 번호 → 넣을 연락처 id (그 번호의 나머지 분은 같은 고객으로 표시만 한다) */
-  function put(go, keep){
+  function put(go, keep, apart){                                                              // apart: 일부러 따로 넣은 번호 → 나중에 중복이라고 다시 묻지 않는다
     const who = finder(), made = new Map(), rest = []; let n = 0;
     go.forEach(c => {
       const old = who(c); if(old){ c.pid = old.id; return; }                                  // 이미 고객
@@ -1657,15 +1661,94 @@ window.CONTACTS = (() => {
       const rec = {id:uid(), createdAt:new Date().toISOString(), logs:[], name:s.name || c.name, phone:c.phone, stage:'prospect', team:'',
         memberNo:'', address:'', source:'', tags:[], needs:'', route:'', family:'', network:'', memo:s.rest || '', nextAction:'', nextDate:''};
       sysLog(rec, '연락처고객에서 예상고객으로'); DB.people.push(rec); c.pid = rec.id; made.set(t, rec); n++;
+      if(apart && apart.has(t)) rec.dupOk = true;
     });
     rest.forEach(c => { const r = made.get(tel(c.phone)); if(r) c.pid = r.id; });
     picked.clear(); q = '';
     save(); render(); toast(`${n}명을 예상고객에 넣었습니다`);
   }
+  /* ---------- 이미 고객으로 들어간 같은 번호 정리 — 지우지 않고 한 분으로 합친다 ---------- */
+  const dups = () => twins(DB.people).filter(a => a.some(p => !p.dupOk));                       // 따로 두기로 한 분들은 빼고
+  const nLog = p => (p.logs || []).filter(l => l && l.kind !== '시스템' && l.kind !== '성장').length;
+  function dupBar(){
+    const n = dups().length;
+    return n ? `<button type="button" class="ct-dupbar" data-ctdup><span>같은 전화번호로 들어간 고객이 <b>${n}건</b> 있습니다</span><b>정리하기</b></button>` : '';
+  }
+  function askDups(){
+    const groups = dups(); if(!groups.length) return;
+    document.getElementById('modal').innerHTML = `<div class="overlay" data-close><div class="modal ct-dup"><div class="mhead"><h2>같은 번호 고객 정리</h2><button class="x" data-close>×</button></div>
+      <div class="mbody"><p class="ct-once">번호마다 <b>남길 이름</b>을 확인해 주세요. 나머지 분의 활동 기록과 메모는 <b>지우지 않고</b> 남긴 분에게 옮깁니다.<br>가족처럼 다른 분이면 <b>따로 두기</b>를 누르세요.</p>
+        ${groups.map((a, i) => { const best = a.slice().sort((x, y) => (y.name !== NONAME) - (x.name !== NONAME) || stageIdx(y.stage) - stageIdx(x.stage) || nLog(y) - nLog(x))[0];
+          return `<div class="ct-twin"><div class="ct-p">${E(a[0].phone)}</div>${a.map(p => `<label><input type="radio" name="ctd${i}" value="${E(p.id)}" ${p === best ? 'checked' : ''}><span>${E(p.name)} <small>${E(stageOf(p.stage).name)} · 기록 ${nLog(p)}개</small></span></label>`).join('')}
+            <label class="ct-apart"><input type="radio" name="ctd${i}" value=""><span>합치지 않고 따로 두기</span></label></div>`; }).join('')}
+        <div class="ct-ask"><button type="button" class="btn primary ct-big" data-ctmerge></button></div></div></div></div>`;
+    const m = document.querySelector('.ct-dup'), btn = m.querySelector('[data-ctmerge]');
+    const val = i => m.querySelector(`input[name="ctd${i}"]:checked`).value;
+    const label = () => { const k = groups.filter((a, i) => val(i)).length; btn.textContent = k ? `${k}건 합치기` : '모두 따로 두기'; };
+    m.onchange = label; label();
+    btn.onclick = () => {
+      const old = JSON.stringify({people:DB.people, contacts:rows(), week:(DB.growth || {}).week});   // 바로 되돌릴 수 있게 잠시 들고 있는다
+      let k = 0, gone = 0;
+      groups.forEach((a, i) => { const id = val(i);
+        if(!id){ a.forEach(p => p.dupOk = true); return; }
+        fold(a.find(p => p.id === id), a.filter(p => p.id !== id)); k++; gone += a.length - 1; });
+      save(); closeModal(); render();
+      if(!k){ toast('따로 두었습니다'); return; }
+      document.getElementById('modal').innerHTML = `<div class="overlay"><div class="modal ct-dup"><div class="mhead"><h2>정리했습니다</h2></div>
+        <div class="mbody"><p class="ct-once">같은 번호 <b>${k}건</b>을 합쳐서 고객이 <b>${gone}명</b> 줄었습니다. 지금 고객은 모두 <b>${DB.people.length}명</b>입니다.</p>
+          <div class="ct-ask"><button type="button" class="btn primary ct-big" data-ctok>확인</button><button type="button" class="btn ct-big" data-ctundo>되돌리기</button></div>
+          <p class="ct-once">확인을 누른 뒤에는 되돌릴 수 없습니다.</p></div></div></div>`;
+      document.querySelector('[data-ctok]').onclick = closeModal;
+      document.querySelector('[data-ctundo]').onclick = () => {
+        const o = JSON.parse(old); DB.people = o.people; DB.contacts = o.contacts; if(o.week && DB.growth) DB.growth.week = o.week;
+        save(); closeModal(); render(); toast('정리하기 전으로 되돌렸습니다');
+      };
+    };
+  }
+  /* keep 에게 others 의 자료를 모두 옮기고 others 를 뺀다. 서로 다른 내용은 메모에 남긴다 */
+  function fold(keep, others){
+    const empty = v => v == null || v === '' || v === false || (Array.isArray(v) && !v.length);
+    const notes = [], LABEL = {address:'주소', memberNo:'회원번호', source:'명단분류', team:'팀', needs:'불편한 점', route:'고객동선', family:'가족', network:'인맥'};
+    const gone = new Set(others.map(p => p.id));
+    others.forEach(p => {
+      if(p.name && p.name !== NONAME && p.name !== keep.name) notes.push('같은 번호의 다른 이름: ' + p.name);
+      const due = p.nextAction || p.nextDate;
+      if(due && !(keep.nextAction || keep.nextDate)){ keep.nextAction = p.nextAction || ''; keep.nextDate = p.nextDate || ''; keep.nextTime = p.nextTime || ''; }
+      else if(due && (p.nextAction !== keep.nextAction || p.nextDate !== keep.nextDate)) notes.push(`${p.name}의 다음 할 일: ${[p.nextDate, p.nextTime, p.nextAction].filter(Boolean).join(' ')}`);
+      if(p.memo && !String(keep.memo || '').includes(p.memo)) notes.push(p.memo);
+      keep.logs = [...(keep.logs || []), ...(p.logs || [])];
+      keep.tags = [...new Set([...(keep.tags || []), ...(p.tags || [])])];
+      if(stageIdx(p.stage) > stageIdx(keep.stage)) keep.stage = p.stage;
+      if(p.stageAuto !== undefined && (keep.stageAuto === undefined || stageIdx(p.stageAuto) > stageIdx(keep.stageAuto))) keep.stageAuto = p.stageAuto;
+      if(p.createdAt && (!keep.createdAt || p.createdAt < keep.createdAt)) keep.createdAt = p.createdAt;
+      Object.keys(p).forEach(k => {
+        if(['id', 'name', 'phone', 'memo', 'logs', 'tags', 'stage', 'stageAuto', 'createdAt', 'nextAction', 'nextDate', 'nextTime', 'dupOk'].includes(k) || empty(p[k])) return;
+        if(empty(keep[k])) keep[k] = p[k];
+        else if(LABEL[k] && p[k] !== keep[k]) notes.push(`${LABEL[k]}: ${p[k]}`);
+      });
+    });
+    keep.logs.sort((a, b) => String(a.at || '').localeCompare(String(b.at || '')));
+    keep.memo = [keep.memo, ...new Set(notes)].filter(Boolean).join('\n'); delete keep.dupOk;
+    sysLog(keep, `같은 번호 고객과 합침 (${others.map(p => p.name).join(', ')})`);
+    /* 이어진 곳을 남긴 분으로 바꾼다: 추천인 · 연락처고객 · 5통계획 */
+    DB.people = DB.people.filter(p => !gone.has(p.id));
+    DB.people.forEach(p => { if(gone.has(p.sponsorId)) p.sponsorId = keep.id; });
+    const by = new Map(DB.people.map(p => [p.id, p])), seen = new Set();
+    for(let x = by.get(keep.sponsorId); x && !seen.has(x.id); x = by.get(x.sponsorId)){ if(x === keep){ keep.sponsorId = ''; break; } seen.add(x.id); }   // 서로가 서로의 추천인이 되면 끊는다
+    rows().forEach(c => { if(gone.has(c.pid)) c.pid = keep.id; });
+    Object.values((DB.growth || {}).week || {}).forEach(w => Object.keys(w || {}).forEach(k => {
+      if(!Array.isArray(w[k]) || !w[k].some(x => x && gone.has(x.pid))) return;
+      const has = new Set();
+      w[k].forEach(x => { if(x && gone.has(x.pid)){ x.pid = keep.id; x.name = keep.name; } });
+      const left = w[k].filter(x => { if(!x || x.pid !== keep.id) return true; const d = x.d || ''; if(has.has(d)) return false; has.add(d); return true; });
+      w[k].splice(0, w[k].length, ...left);
+    }));
+  }
   function bind(){
     document.body.classList.toggle('ct-on', VIEW === 'contacts');
     const v = document.getElementById('view');
     v.querySelectorAll('[data-ctgo]').forEach(b => b.onclick = () => { VIEW = 'contacts'; render(); scrollTo(0, 0); if(!rows().length) bring(); });
+    v.querySelectorAll('[data-ctdup]').forEach(b => b.onclick = askDups);
     v.querySelectorAll('[data-ctbring]').forEach(b => b.onclick = bring);
     v.querySelectorAll('[data-ctopen]').forEach(b => b.onclick = () => openDetail(b.dataset.ctopen));
     const btn = v.querySelector('[data-ctadd]'); if(!btn) return;
@@ -1688,12 +1771,12 @@ window.CONTACTS = (() => {
     };
     filter(); label();
   }
-  return {tile, chip, view, bind, merge, add, readVcf, count:() => rows().length};
+  return {tile, chip, dupBar, view, bind, merge, add, readVcf, count:() => rows().length};
 })();
 
 </script>
 <script>
-const APP_VER = '20261225-1421';   // 새 내용이 올라왔는지 알아보는 표시
+const APP_VER = '20261225-1453';   // 새 내용이 올라왔는지 알아보는 표시
 
 /* ============================================================
    섬김노트 — 데이터
@@ -2372,7 +2455,7 @@ function viewDash(){
         <button type="button" class="btn sm" id="lostHelp">자세히 보기</button>
       </div>
     </div>` : ''}
-    <div class="pipeline">${CONTACTS.tile()}${pipe}</div>
+    ${CONTACTS.dupBar()}<div class="pipeline">${CONTACTS.tile()}${pipe}</div>
 
     <div class="section-title">이번 주 섬김활동</div>
     ${soonHtml}
@@ -2682,7 +2765,7 @@ function viewList(){
         <option value="new"   ${SORT==='new'?'selected':''}>최근 등록순</option>
       </select>
     </div>
-    <div class="chips" style="margin-bottom:12px">${chips}</div>
+    ${CONTACTS.dupBar()}<div class="chips" style="margin-bottom:12px">${chips}</div>
     <div class="crows" id="listRows">${body}</div>
     <div id="listCount" style="margin-top:10px;font-size:12.5px;color:var(--faint)">${rows.length}명 표시 중</div>
   `;
