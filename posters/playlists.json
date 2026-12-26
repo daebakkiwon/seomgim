@@ -1,9 +1,30 @@
 {
- "updated": "2026-12-17",
+ "updated": "2026-12-26",
  "groups": [
   {
    "name": "",
    "items": [
+    {
+     "id": "PLEffnyFl_VSA",
+     "title": "위너스 비전과가치",
+     "desc": "2026년 강의 · 최근 강의가 맨 위",
+     "ic": "🌟",
+     "tone": 4
+    },
+    {
+     "id": "PLHdnMg1E3aeM",
+     "title": "위너스 제품강의",
+     "desc": "2026년 강의 · 최근 강의가 맨 위",
+     "ic": "🌿",
+     "tone": 3
+    },
+    {
+     "id": "PLM73PQZrX4mM",
+     "title": "위너스 N&B",
+     "desc": "2026년 강의 · 최근 강의가 맨 위",
+     "ic": "🔩",
+     "tone": 2
+    },
     {
      "id": "PLwqzQdFcl74GG6xylFQRj9BArImhO6DeH",
      "title": "사업의 기초"
