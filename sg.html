@@ -1787,7 +1787,7 @@ window.CONTACTS = (() => {
 
 </script>
 <script>
-const APP_VER = '20261225-1544';   // 새 내용이 올라왔는지 알아보는 표시
+const APP_VER = '20261226-1135';   // 새 내용이 올라왔는지 알아보는 표시
 
 /* ============================================================
    섬김노트 — 데이터
@@ -2648,13 +2648,56 @@ function ymLabel(ym){
   return `${y}년 ${m}월`;
 }
 
+// 이번 달 마지막 일요일이 되었는가 (그날 0시부터)
+function lastSundayPassed(now){
+  const d = now || new Date();
+  const e = new Date(d.getFullYear(), d.getMonth() + 1, 0);
+  return d.getDate() >= e.getDate() - e.getDay();
+}
+// 다음 달 그림이 올라와 있는지 기억 — 'YYYY-MM-종류'
+let SC_UP = {}, SC_AT = {};
+try{ SC_UP = JSON.parse(localStorage.getItem('sg.sched.up') || '{}') || {}; }catch(e){ SC_UP = {}; }
+// 버튼마다 보여 줄 달
+function schedYM(id){
+  const ym = thisYM();
+  if(!lastSundayPassed()) return ym;
+  const nx = shiftYM(ym, 1);
+  return SC_UP[nx + '-' + id] ? nx : ym;
+}
+function paintSched(){
+  document.querySelectorAll('[data-sc]').forEach(b => {
+    const k = SCHEDS.find(x => x.id === b.dataset.sc);
+    if(k) b.textContent = `${+schedYM(k.id).slice(5)}월 ${k.name}`;
+  });
+}
+// 마지막 일요일이 지났으면 다음 달 그림이 있는지 살짝 물어본다 (10분에 한 번)
+function checkSched(){
+  paintSched();
+  if(!lastSundayPassed()) return;
+  const nx = shiftYM(thisYM(), 1);
+  SCHEDS.forEach(k => {
+    const key = nx + '-' + k.id;
+    if(Date.now() - (SC_AT[key] || 0) < 600000) return;
+    SC_AT[key] = Date.now();
+    fetch(schedUrl(nx, k.id), { method:'HEAD', cache:'no-cache' }).then(r => {
+      if(r.ok) SC_UP[key] = 1;
+      else if(r.status === 404) delete SC_UP[key];
+      else { SC_AT[key] = 0; return; }
+      Object.keys(SC_UP).forEach(x => { if(x.slice(0, 7) < thisYM()) delete SC_UP[x]; });
+      try{ localStorage.setItem('sg.sched.up', JSON.stringify(SC_UP)); }catch(e){}
+      paintSched();
+    }).catch(() => { SC_AT[key] = 0; });
+  });
+}
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') checkSched(); });
+
 // 홈 맨 아래 — 누르면 열리는 두 칸
 function schedCard(){
-  const ym = thisYM(), m = +ym.slice(5);
+  setTimeout(checkSched, 0);
   return `<div class="slots">${SCHEDS.map(k => `
     <button type="button" class="sbtn" data-sc="${k.id}"
       style="background:var(${k.b});border-color:var(${k.c});color:var(${k.c})">
-      ${m}월 ${k.name}
+      ${+schedYM(k.id).slice(5)}월 ${k.name}
     </button>`).join('')}</div>`;
 }
 
@@ -4504,7 +4547,7 @@ function bindView(){
   const ea = document.getElementById('emptyAllTeams');
   if(ea) ea.onclick = () => setTeam('');
   v.querySelectorAll('[data-sc]').forEach(b =>
-    b.onclick = () => openSched(b.dataset.sc, thisYM()));
+    b.onclick = () => openSched(b.dataset.sc, schedYM(b.dataset.sc)));
   v.querySelectorAll('[data-q]').forEach(b =>
     b.onclick = () => openQuote(b.dataset.q));
   const gb = document.getElementById('goBackup');
