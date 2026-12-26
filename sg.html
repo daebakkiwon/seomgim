@@ -1392,6 +1392,8 @@ select.sel{font-size:15px}
 .md-it{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--text);text-decoration:none}
 .md-it:active{transform:scale(.98)}
 .md-ic{flex:none;width:34px;height:34px;border-radius:50%;background:#e53935;color:#fff;display:grid;place-items:center;font-size:13px;padding-left:2px}
+.md-top{border:2px solid var(--mc,var(--line));background:var(--mb,var(--panel))}
+.md-top .md-ic{width:42px;height:42px;margin-left:-4px;background:var(--panel);border:2px solid var(--mc,var(--line));font-size:21px;padding-left:0}
 .md-tx{min-width:0;display:flex;flex-direction:column;gap:2px}
 .md-tx b{font-size:16px;line-height:1.35;word-break:keep-all}
 .md-tx small{font-size:13px;color:var(--muted);line-height:1.4;word-break:keep-all}
@@ -1787,7 +1789,7 @@ window.CONTACTS = (() => {
 
 </script>
 <script>
-const APP_VER = '20261226-1135';   // 새 내용이 올라왔는지 알아보는 표시
+const APP_VER = '20261226-2300';   // 새 내용이 올라왔는지 알아보는 표시
 
 /* ============================================================
    섬김노트 — 데이터
@@ -7213,6 +7215,9 @@ window.MEDIA = (() => {
 
   const button = () => `<button type="button" class="sbtn" data-media style="background:var(--s1b);border-color:var(--s1);color:var(--s1)">🎧 암웨이 관련 음원</button>`;
 
+  // 목록에 "ic"(그림)와 "tone"(색 번호 1~6)이 있으면 다른 재생목록과 다르게 보인다
+  const tone = i => i.ic && /^[1-6]$/.test(String(i.tone)) ? ` style="--mc:var(--s${i.tone});--mb:var(--s${i.tone}b)"` : '';
+
   async function load(){
     try{
       const r = await fetch(URL_LIST + '?v=' + Date.now(), {cache:'no-store'});
@@ -7236,7 +7241,7 @@ window.MEDIA = (() => {
     const g = document.getElementById('mdList'); if(!g) return;
     if(err0){ g.innerHTML = `<div class="gx-empty">${e(err0.message)} · 인터넷을 확인해 주세요</div>`; return; }
     g.innerHTML = (d.groups || []).map(x => `${x.name ? `<h3 class="md-h">${e(x.name)}</h3>` : ''}<div class="md-list">${(x.items || []).map(i =>
-      `<a class="md-it" href="https://www.youtube.com/playlist?list=${encodeURIComponent(i.id)}" target="_blank" rel="noopener"><span class="md-ic">▶</span><span class="md-tx"><b>${e(i.title)}</b>${i.desc ? `<small>${e(i.desc)}</small>` : ''}</span></a>`).join('')}</div>`).join('');
+      `<a class="md-it${i.ic ? ' md-top' : ''}"${tone(i)} href="https://www.youtube.com/playlist?list=${encodeURIComponent(i.id)}" target="_blank" rel="noopener"><span class="md-ic">${e(i.ic || '▶')}</span><span class="md-tx"><b>${e(i.title)}</b>${i.desc ? `<small>${e(i.desc)}</small>` : ''}</span></a>`).join('')}</div>`).join('');
   }
 
   document.addEventListener('click', ev => { if(ev.target.closest('[data-media]')){ ev.preventDefault(); open(); } });
