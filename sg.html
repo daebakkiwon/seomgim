@@ -1789,7 +1789,7 @@ window.CONTACTS = (() => {
 
 </script>
 <script>
-const APP_VER = '20261226-2300';   // 새 내용이 올라왔는지 알아보는 표시
+const APP_VER = '20261227-1141';   // 새 내용이 올라왔는지 알아보는 표시
 
 /* ============================================================
    섬김노트 — 데이터
@@ -7249,7 +7249,7 @@ window.MEDIA = (() => {
 })();
 
 /* ============================================================
-   제품 포스터 · 프로그램 포스터 · 행사 포스터 — 홈 화면 일정 버튼 바로 아래
+   제품 포스터 · 건강프로그램 · 행사 포스터 · STP 자료 — 홈 화면 일정 버튼 바로 아래
    · 그림과 목록(posters/posters.json)은 서버에 따로 두어, 새 포스터는 앱 업데이트 없이 추가된다
    · 최근 것이 맨 위 · 누르면 크게 보기 · 공유(카톡 등)
    ============================================================ */
@@ -7257,8 +7257,9 @@ window.POSTERS = (() => {
   const BASE = 'posters/';
   const CATS = {
     product: {name:'제품 포스터',     ic:'🧴', c:'--s3', b:'--s3b'},
-    program: {name:'프로그램 포스터', ic:'📋', c:'--s5', b:'--s5b'},
+    program: {name:'건강프로그램', ic:'📋', c:'--s5', b:'--s5b'},
     event:   {name:'행사 포스터', ic:'🎉', c:'--s4', b:'--s4b'},
+    stp:     {name:'STP 자료', ic:'📊', c:'--s2', b:'--s2b'},
   };
   const say = t => (typeof toast === 'function' ? toast(t) : null);
   const e = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -7277,7 +7278,7 @@ window.POSTERS = (() => {
   const pn = (x, i) => x.pages.length > 2 ? (i + 1) + '쪽' : (i === 0 ? '앞면' : '뒷면');   // 앞뒤 두 장이면 앞면/뒷면, 그보다 많으면 1쪽·2쪽…
   const md = d => { const [, m, dd] = String(d).split('-').map(Number); return `${m}월 ${dd}일`; };
 
-  /* 홈 화면 버튼 — 포스터 세 가지 + 암웨이 관련 음원(media.js) */
+  /* 홈 화면 버튼 — 포스터 네 가지 + 암웨이 관련 음원(media.js) */
   function card(){
     return `<div class="slots pst-slots">${Object.entries(CATS).map(([k, c]) =>
       `<button type="button" class="sbtn" data-poster="${k}" style="background:var(${c.b});border-color:var(${c.c});color:var(${c.c})">${c.ic} ${c.name}</button>`).join('')}${window.MEDIA ? MEDIA.button() : ''}</div>`;
