@@ -1789,7 +1789,7 @@ window.CONTACTS = (() => {
 
 </script>
 <script>
-const APP_VER = '20261227-1141';   // 새 내용이 올라왔는지 알아보는 표시
+const APP_VER = '20261227-1201';   // 새 내용이 올라왔는지 알아보는 표시
 
 /* ============================================================
    섬김노트 — 데이터
@@ -6272,7 +6272,13 @@ function monthCounts(y,m){
   }
   return {score:score(R.f,R.t), counts, rates, days};
 }
-let PUSH_T = null; const PUSH_DONE = {};
+let PUSH_T = null; const PUSH_DONE = {}; let PUSH_DAY = new Date().toDateString();
+/* 앱을 닫지 않고 두었다가 다른 날 다시 열어도 '마지막 사용'이 바뀌게 한다 */
+document.addEventListener('visibilitychange', () => {
+  const d = new Date().toDateString();
+  if(document.visibilityState !== 'visible' || d === PUSH_DAY) return;
+  PUSH_DAY = d; Object.keys(PUSH_DONE).forEach(k => delete PUSH_DONE[k]); try{ pushReport(); }catch(e){}
+});
 function pushReport(){
   if(!fbReady() || !ME || !(G.name || '').trim()) return;
   clearTimeout(PUSH_T);
@@ -6329,11 +6335,44 @@ async function loadTeam(){
     const da = dedupe(a.docs.map(d => Object.assign({uid:d.id}, d.data())));
     TEAM.rows = da.rows; TEAM.dups = da.dups;
     TEAM.prevRows = dedupe(b.docs.map(d => Object.assign({uid:d.id}, d.data()))).rows;
-    if(isAdmin()){ const p = await FS.collection('leaders').get(); TEAM.leaders = p.docs.map(d => Object.assign({uid:d.id}, d.data())); }
+    if(isAdmin()){
+      const p = await FS.collection('leaders').get(); TEAM.leaders = p.docs.map(d => Object.assign({uid:d.id}, d.data()));
+      try{ TEAM.users = await loadUsers(); TEAM.usersErr = ''; }catch(e){ TEAM.users = []; TEAM.usersErr = fmtErr(e); }
+    }
     TEAM.month = tKey(); TEAM.loaded = true;
   }catch(e){ TEAM.err = '자료를 불러오지 못했습니다. ' + (e && e.message ? e.message : ''); }
   TEAM.loading = false;
   redrawIf('gteam');
+}
+/* ---- 앱 사용자 목록 (총리더만) ----
+   팀원 앱이 열릴 때마다 올리는 달별 보고에서 뽑는다. 따로 저장하는 것은 없다.
+   이름을 적지 않은 사람은 보고가 올라오지 않으므로 목록에 없다 */
+const USER_MONTHS = 6;
+async function loadUsers(){
+  const keys = Array.from({length:USER_MONTHS}, (_, i) => { const d = new Date(T0.getFullYear(), T0.getMonth()-i, 1); return mk(d.getFullYear(), d.getMonth()); });
+  const snaps = await Promise.all(keys.map(k => FS.collection('reports').doc(k).collection('members').get()));
+  return userList(snaps.flatMap(s => s.docs.map(d => Object.assign({uid:d.id}, d.data()))));
+}
+function userList(rows){
+  const by = new Map();                                    // 같은 기기(uid)는 가장 최근 달 것만
+  rows.forEach(r => { const c = by.get(r.uid); if(!c || tMs(r) > tMs(c) || (tMs(r) === tMs(c) && String(r.month) > String(c.month))) by.set(r.uid, r); });
+  return dedupe([...by.values()]).rows.sort((a,b) => tMs(b) - tMs(a));
+}
+const dayGap = ms => { const a = new Date(), b = new Date(ms); return Math.max(0, Math.round((new Date(a.getFullYear(),a.getMonth(),a.getDate()) - new Date(b.getFullYear(),b.getMonth(),b.getDate())) / 864e5)); };
+const usedAgo = r => { const t = tMs(r); if(!t) return '-'; const n = dayGap(t); return n === 0 ? '오늘' : n === 1 ? '어제' : n < 30 ? n + '일 전' : tWhen(r); };
+function usersSection(){
+  const us = TEAM.users || [];
+  const week = us.filter(r => tMs(r) && dayGap(tMs(r)) < 7).length, rest = us.filter(r => !tMs(r) || dayGap(tMs(r)) >= 30).length;
+  return `
+  <div class="section-title">📱 앱 사용자 <small class="gx-sub">총리더만 봅니다 · 최근 ${USER_MONTHS}개월</small></div>
+  <div class="card gx-pad">
+    ${TEAM.usersErr ? `<div class="gx-empty">사용자 목록을 불러오지 못했습니다. ${E(TEAM.usersErr)}</div>` : us.length ? `
+    <div class="gx-lb">모두 ${us.length}명 · 최근 7일 안에 쓴 분 ${week}명 · 한 달 넘게 안 쓴 분 ${rest}명</div>
+    <table class="gx-tb gx-users"><thead><tr><th>이름</th><th>상위 PT</th><th>마지막 사용</th><th>자동 보관</th></tr></thead>
+    <tbody>${us.map(r => `<tr class="${!tMs(r) || dayGap(tMs(r)) >= 30 ? 'stale' : ''}"><td><b>${E(r.name)}</b></td><td>${E(r.pt || '-')}</td><td>${usedAgo(r)}</td><td>${r.cloud ? '켬' : '-'}</td></tr>`).join('')}</tbody></table>`
+    : '<div class="gx-empty">아직 사용자가 없습니다.</div>'}
+    <p class="gx-note">비전·목표에 성명을 적은 분만 나옵니다. 이름을 적지 않고 쓰는 분은 알 수 없습니다.</p>
+  </div>`;
 }
 /* 같은 이름·상위 PT 자료가 두 건 이상이면(휴대폰 교체·재설치로 계정이 새로 생긴 경우) 가장 최근 것만 반영 */
 function dedupe(rows){
@@ -6463,6 +6502,7 @@ function teamBoard(){
     <div><span class="k">평균 실행률</span><b>${a}<small>점</small></b><span class="d">전월 ${b}점 · ${delta(a-b,'점')}</span></div>
     <div><span class="k">프로모션 달성</span><b>${done.length}<small>명</small></b><span class="d">전 조건 통과</span></div>
   </div>
+  ${admin ? usersSection() : ''}
   ${teamStatsSections(mine)}
 
   <div class="section-title">${title}별 현황</div>
@@ -6996,7 +7036,7 @@ if(typeof save === 'function'){
 }
 
 // 화면 점검용 — 서버 자료 없이 리더 화면을 그려 본다 (규칙상 실제 자료는 읽을 수 없다)
-window.__gxMock = (leader, rows, prevRows) => { LEADER = leader; LEADER_LOADED = true; ME = {uid:leader.uid || 'mock', isAnonymous:false}; const d = dedupe(rows || []); TEAM = {month:tKey(), rows:d.rows, dups:d.dups, prevRows:prevRows || [], leaders:[], loading:false, loaded:true, err:''}; };
+window.__gxMock = (leader, rows, prevRows) => { LEADER = leader; LEADER_LOADED = true; ME = {uid:leader.uid || 'mock', isAnonymous:false}; const d = dedupe(rows || []); TEAM = {month:tKey(), rows:d.rows, dups:d.dups, prevRows:prevRows || [], leaders:[], users:userList([...(rows || []), ...(prevRows || [])]), loading:false, loaded:true, err:''}; };
 
 window.GROWTH = {
   views: VIEWS,
