@@ -1412,6 +1412,14 @@ select.sel{font-size:15px}
 .pst-pn{color:#fff;opacity:.75;font-size:13px;font-weight:700;padding:14px 12px 6px}
 .pst-img{display:block;width:100%;max-width:900px;margin:0 auto;cursor:zoom-in}
 .pst-img.big{width:200%;max-width:none;cursor:zoom-out}
+/* 포스터 묶음(1차·2차·3차…) 고르기 */
+.pst-bar{margin:0 0 12px}
+.pst-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.pst-tabs button{font:inherit;font-size:14px;font-weight:700;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--text);cursor:pointer}
+.pst-tabs button.on{background:var(--s5);border-color:var(--s5);color:#fff}
+.pst-q{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text)}
+.pst-gh{grid-column:1/-1;margin:10px 0 0;font-size:16px}
+.pst-gh span{font-size:13px;font-weight:600;color:var(--muted)}
 @media (max-width:420px){ .pst-grid{grid-template-columns:1fr 1fr;gap:10px} .pst-it b{font-size:13.5px} }
 /* 📇 연락처고객 */
 .ct-big{width:100%;min-height:52px;font-size:17px;font-weight:700;justify-content:center;text-align:center}
@@ -1789,7 +1797,7 @@ window.CONTACTS = (() => {
 
 </script>
 <script>
-const APP_VER = '20261227-1201';   // 새 내용이 올라왔는지 알아보는 표시
+const APP_VER = '20261227-1448';   // 새 내용이 올라왔는지 알아보는 표시
 
 /* ============================================================
    섬김노트 — 데이터
@@ -7315,7 +7323,7 @@ window.POSTERS = (() => {
       .finally(() => { LOADING = null; });
     return LOADING;
   }
-  const pn = (x, i) => x.pages.length > 2 ? (i + 1) + '쪽' : (i === 0 ? '앞면' : '뒷면');   // 앞뒤 두 장이면 앞면/뒷면, 그보다 많으면 1쪽·2쪽…
+  const pn = (x, i) => x.pages.length > 2 || x.group ? (i + 1) + '쪽' : (i === 0 ? '앞면' : '뒷면');   // 앞뒤 두 장이면 앞면/뒷면, 그보다 많으면 1쪽·2쪽…
   const md = d => { const [, m, dd] = String(d).split('-').map(Number); return `${m}월 ${dd}일`; };
 
   /* 홈 화면 버튼 — 포스터 네 가지 + 암웨이 관련 음원(media.js) */
@@ -7336,11 +7344,40 @@ window.POSTERS = (() => {
     catch(err){ const g = document.getElementById('pstGrid'); if(g) g.innerHTML = `<div class="gx-empty">${e(err.message)} · 인터넷을 확인해 주세요</div>`; return; }
     const list = (d.items || []).filter(x => x.cat === cat).sort((a, b) => (a.low ? 1 : 0) - (b.low ? 1 : 0) || String(b.date).localeCompare(String(a.date)) || String(a.id).localeCompare(String(b.id)));   // low = 재제작본 등 아래쪽에 두는 포스터
     const g = document.getElementById('pstGrid'); if(!g) return;
-    g.innerHTML = list.length ? list.map(x => `<button type="button" class="pst-it" data-pid="${e(x.id)}">
+    const item = x => `<button type="button" class="pst-it" data-pid="${e(x.id)}">
         <span class="pst-th"><img src="${BASE}${e(x.thumb)}" alt="" loading="lazy">${x.pages.length > 1 ? `<i>${x.pages.length}장</i>` : ''}</span>
-        <b>${e(x.title)}</b><small>${md(x.date)}</small></button>`).join('')
-      : '<div class="gx-empty">아직 올린 포스터가 없습니다.</div>';
-    g.querySelectorAll('[data-pid]').forEach(b => b.onclick = () => view(list.find(x => x.id === b.dataset.pid)));
+        <b>${e(x.title)}</b><small>${x.group ? e(x.group) : md(x.date)}</small></button>`;
+    const bind = () => g.querySelectorAll('[data-pid]').forEach(b => b.onclick = () => view(list.find(x => x.id === b.dataset.pid)));
+    const groups = [...new Set(list.map(x => x.group || ''))];      // '' = 묶음 없는 포스터
+    if(groups.length < 2){
+      g.innerHTML = list.length ? list.map(item).join('') : '<div class="gx-empty">아직 올린 포스터가 없습니다.</div>';
+      bind(); return;
+    }
+    /* 묶음(1차·2차·3차…)이 있으면 — 위에 고르는 단추와 이름 찾기, 목록에는 묶음 제목 */
+    const gname = k => k || '기본', gtitle = k => k ? k + ' 질병별 건강프로그램' : '기본 프로그램';
+    const bar = document.createElement('div');
+    bar.className = 'pst-bar';
+    bar.innerHTML = `<div class="pst-tabs"><button type="button" class="on" data-g="*">전체 ${list.length}</button>${groups.map(k => `<button type="button" data-g="${e(k)}">${e(gname(k))} ${list.filter(x => (x.group || '') === k).length}</button>`).join('')}</div>
+      <input type="search" class="pst-q" placeholder="이름으로 찾기 (예: 당뇨)" aria-label="포스터 이름으로 찾기">`;
+    g.before(bar);
+    let cur = '*';
+    const q = bar.querySelector('.pst-q'), flat = s => String(s).replace(/[\s·]/g, '').toLowerCase();
+    const draw = () => {
+      const w = flat(q.value);
+      const html = groups.filter(k => cur === '*' || cur === k).map(k => {
+        const xs = list.filter(x => (x.group || '') === k && (!w || flat(x.title).includes(w)));
+        return xs.length ? `<h3 class="pst-gh">${e(gtitle(k))} <span>${xs.length}가지</span></h3>` + xs.map(item).join('') : '';
+      }).join('');
+      g.innerHTML = html || '<div class="gx-empty">찾는 이름의 포스터가 없습니다.</div>';
+      bind();
+    };
+    q.oninput = draw;
+    bar.querySelectorAll('[data-g]').forEach(b => b.onclick = () => {
+      cur = b.dataset.g;
+      bar.querySelectorAll('[data-g]').forEach(o => o.classList.toggle('on', o === b));
+      draw(); const mb = g.closest('.mbody'); if(mb) mb.scrollTop = 0;
+    });
+    draw();
   }
 
   /* 크게 보기 — 앞뒷면을 이어서, 누르면 두 배 */
