@@ -1,6 +1,43 @@
 {
- "updated": "2026-12-25",
+ "updated": "2026-12-27",
  "items": [
+  {
+   "id": "st01",
+   "cat": "stp",
+   "title": "4세대 암웨이 본격적인 시작",
+   "date": "2026-12-04",
+   "thumb": "st01-t.jpg",
+   "pages": [
+    "st01-1.jpg",
+    "st01-2.jpg"
+   ]
+  },
+  {
+   "id": "pg09",
+   "cat": "program",
+   "title": "소화전개도-디톡스",
+   "date": "2026-12-27",
+   "thumb": "pg09-t.jpg",
+   "pages": [
+    "pg09-1.jpg",
+    "pg09-2.jpg",
+    "pg09-3.jpg",
+    "pg09-4.jpg",
+    "pg09-5.jpg",
+    "pg09-6.jpg"
+   ]
+  },
+  {
+   "id": "pr02",
+   "cat": "program",
+   "title": "장 건강 · 마그네슘 릴랙스 A5 전단",
+   "date": "2026-12-04",
+   "thumb": "pr02-t.jpg",
+   "pages": [
+    "pr02-1.jpg",
+    "pr02-2.jpg"
+   ]
+  },
   {
    "id": "pg01",
    "cat": "program",
@@ -63,6 +100,17 @@
    ]
   },
   {
+   "id": "pr04",
+   "cat": "program",
+   "title": "스캘프 L400 탈모관리 포스터",
+   "date": "2026-11-28",
+   "thumb": "pr04-t.jpg",
+   "pages": [
+    "pr04-1.jpg",
+    "pr04-2.jpg"
+   ]
+  },
+  {
    "id": "pg07",
    "cat": "program",
    "title": "수면장애 개선 프로그램",
@@ -81,6 +129,38 @@
    "thumb": "pg08-t.jpg",
    "pages": [
     "pg08-1.jpg"
+   ]
+  },
+  {
+   "id": "pr07",
+   "cat": "program",
+   "title": "비긴자로 포스터",
+   "date": "2026-11-18",
+   "thumb": "pr07-t.jpg",
+   "pages": [
+    "pr07-1.jpg",
+    "pr07-2.jpg"
+   ]
+  },
+  {
+   "id": "pr08",
+   "cat": "program",
+   "title": "W디톡스 양면 포스터",
+   "date": "2026-11-17",
+   "thumb": "pr08-t.jpg",
+   "pages": [
+    "pr08-1.jpg",
+    "pr08-2.jpg"
+   ]
+  },
+  {
+   "id": "pr10",
+   "cat": "program",
+   "title": "NEW W디톡스 포스터",
+   "date": "2026-11-12",
+   "thumb": "pr10-t.jpg",
+   "pages": [
+    "pr10-1.jpg"
    ]
   },
   {
@@ -113,17 +193,6 @@
    ]
   },
   {
-   "id": "pr02",
-   "cat": "product",
-   "title": "장 건강 · 마그네슘 릴랙스 A5 전단",
-   "date": "2026-12-04",
-   "thumb": "pr02-t.jpg",
-   "pages": [
-    "pr02-1.jpg",
-    "pr02-2.jpg"
-   ]
-  },
-  {
    "id": "pr03",
    "cat": "product",
    "title": "뉴트리라이트 프로틴 포스터",
@@ -132,17 +201,6 @@
    "pages": [
     "pr03-1.jpg",
     "pr03-2.jpg"
-   ]
-  },
-  {
-   "id": "pr04",
-   "cat": "product",
-   "title": "스캘프 L400 탈모관리 포스터",
-   "date": "2026-11-28",
-   "thumb": "pr04-t.jpg",
-   "pages": [
-    "pr04-1.jpg",
-    "pr04-2.jpg"
    ]
   },
   {
@@ -165,38 +223,6 @@
    "pages": [
     "pr06-1.jpg",
     "pr06-2.jpg"
-   ]
-  },
-  {
-   "id": "pr07",
-   "cat": "product",
-   "title": "비긴자로 포스터",
-   "date": "2026-11-18",
-   "thumb": "pr07-t.jpg",
-   "pages": [
-    "pr07-1.jpg",
-    "pr07-2.jpg"
-   ]
-  },
-  {
-   "id": "pr08",
-   "cat": "product",
-   "title": "W디톡스 양면 포스터",
-   "date": "2026-11-17",
-   "thumb": "pr08-t.jpg",
-   "pages": [
-    "pr08-1.jpg",
-    "pr08-2.jpg"
-   ]
-  },
-  {
-   "id": "pr10",
-   "cat": "product",
-   "title": "NEW W디톡스 포스터",
-   "date": "2026-11-12",
-   "thumb": "pr10-t.jpg",
-   "pages": [
-    "pr10-1.jpg"
    ]
   },
   {
