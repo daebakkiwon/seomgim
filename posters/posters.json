@@ -13,6 +13,24 @@
    ]
   },
   {
+   "id": "pk14",
+   "cat": "stp",
+   "title": "10쇼 · 6·4·2 플랜 (8쪽)",
+   "date": "2026-12-04",
+   "thumb": "pk14-t.jpg",
+   "pages": [
+    "pk14-1.jpg",
+    "pk14-2.jpg",
+    "pk14-3.jpg",
+    "pk14-4.jpg",
+    "pk14-5.jpg",
+    "pk14-6.jpg",
+    "pk14-7.jpg",
+    "pk14-8.jpg"
+   ],
+   "low": true
+  },
+  {
    "id": "pg09",
    "cat": "program",
    "title": "소화전개도-디톡스",
@@ -25,6 +43,32 @@
     "pg09-4.jpg",
     "pg09-5.jpg",
     "pg09-6.jpg"
+   ]
+  },
+  {
+   "id": "pg10",
+   "cat": "program",
+   "title": "양자진단과 치유프로그램",
+   "date": "2026-12-27",
+   "thumb": "pg10-t.jpg",
+   "pages": [
+    "pg10-1.jpg",
+    "pg10-2.jpg",
+    "pg10-3.jpg",
+    "pg10-4.jpg",
+    "pg10-5.jpg",
+    "pg10-6.jpg"
+   ]
+  },
+  {
+   "id": "pg11",
+   "cat": "program",
+   "title": "자연치유프로그램",
+   "date": "2026-12-27",
+   "thumb": "pg11-t.jpg",
+   "pages": [
+    "pg11-1.jpg",
+    "pg11-2.jpg"
    ]
   },
   {
@@ -162,24 +206,6 @@
    "pages": [
     "pr10-1.jpg"
    ]
-  },
-  {
-   "id": "pk14",
-   "cat": "stp",
-   "title": "10쇼 · 6·4·2 플랜 (8쪽)",
-   "date": "2026-12-04",
-   "thumb": "pk14-t.jpg",
-   "pages": [
-    "pk14-1.jpg",
-    "pk14-2.jpg",
-    "pk14-3.jpg",
-    "pk14-4.jpg",
-    "pk14-5.jpg",
-    "pk14-6.jpg",
-    "pk14-7.jpg",
-    "pk14-8.jpg"
-   ],
-   "low": true
   },
   {
    "id": "pr01",
