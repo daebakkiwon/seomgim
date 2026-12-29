@@ -1473,6 +1473,12 @@ body.ct-on .toast,body.ct-on #toast{bottom:calc(92px + env(safe-area-inset-botto
 .cl-more{margin:18px 0}.cl-more summary{padding:12px 0;font-size:15px;color:var(--muted);cursor:pointer}
 .cl-abc{margin-top:4px;padding:10px 0;border:0;background:none;color:var(--muted);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer}
 
+/* 배경색이 빠진 입력 칸은 어두운 화면에서 흰 바탕에 흰 글씨가 된다 → 기본 바탕색을 정해 둔다 (2026-12-29) */
+input,select,textarea{background-color:var(--panel-2)}
+input[data-gv="g1"],.gx-sub3 input{border:1px solid var(--line);border-radius:9px;padding:9px 11px;
+  background:var(--panel-2);color:var(--text)}
+input[data-gv="g1"]:focus,.gx-sub3 input:focus{outline:none;border-color:var(--accent);background:var(--panel);box-shadow:0 0 0 3px var(--accent-soft)}
+
 .tabsep{flex:0 0 1px;align-self:center;height:18px;background:var(--line);margin:0 4px}
 </style>
 </head>
@@ -1797,7 +1803,7 @@ window.CONTACTS = (() => {
 
 </script>
 <script>
-const APP_VER = '20261227-1448';   // 새 내용이 올라왔는지 알아보는 표시
+const APP_VER = '20261229-2049';   // 새 내용이 올라왔는지 알아보는 표시
 
 /* ============================================================
    섬김노트 — 데이터
@@ -5983,7 +5989,7 @@ function vVision(){
   <div class="card gx-pad">
     <label class="gx-lb">이 회계연도에 반드시 이룰 한 가지</label>
     <input type="text" data-gv="g1" value="${E(G.vision.g1)}" placeholder="예: PT 달성 · 파트너 3명 배출">
-    <label class="gx-lb" style="margin-top:14px">그러려면 이 회계연도 안에 끝낼 3가지</label>
+    <label class="gx-lb" style="margin-top:14px">긍정적 행동계획 3가지</label>
     ${[0,1,2].map(i => `<div class="gx-sub3"><span>${i+1}</span>
       <input type="text" data-gsub="${i}" value="${E(G.vision.subs[i]||'')}"></div>`).join('')}
   </div>
